@@ -6,30 +6,22 @@ data class Question(
     val correctIndex: Int
 )
 
-val geographyQuestions = listOf(
-    Question(
-        text = "Какая самая длинная река в мире?",
-        options = listOf("Амазонка", "Нил", "Янцзы", "Миссисипи"),
-        correctIndex = 1
-    ),
-    Question(
-        text = "Столица Австралии?",
-        options = listOf("Сидней", "Мельбурн", "Канберра", "Перт"),
-        correctIndex = 2
-    ),
-    Question(
-        text = "Самая высокая гора мира?",
-        options = listOf("К2", "Эверест", "Килиманджаро", "Эльбрус"),
-        correctIndex = 1
-    ),
-    Question(
-        text = "Какой океан самый большой?",
-        options = listOf("Атлантический", "Индийский", "Северный Ледовитый", "Тихий"),
-        correctIndex = 3
-    ),
-    Question(
-        text = "В какой стране находится пустыня Атакама?",
-        options = listOf("Перу", "Чили", "Аргентина", "Боливия"),
-        correctIndex = 1
-    )
+data class ActiveQuestion(
+    val text: String,
+    val options: List<String>,
+    val correctIndex: Int
 )
+
+val geographyQuestions = listOf(
+    Question("Какая самая длинная река в мире?", listOf("Амазонка", "Нил", "Янцзы", "Миссисипи"), 1),
+    Question("Столица Австралии?", listOf("Сидней", "Мельбурн", "Канберра", "Перт"), 2),
+    Question("Самая высокая гора мира?", listOf("К2", "Эверест", "Килиманджаро", "Эльбрус"), 1),
+    Question("Какой океан самый большой?", listOf("Атлантический", "Индийский", "Северный Ледовитый", "Тихий"), 3),
+    Question("В какой стране находится пустыня Атакама?", listOf("Перу", "Чили", "Аргентина", "Боливия"), 1)
+)
+
+fun Question.shuffled(): ActiveQuestion {
+    val indexed = options.mapIndexed { index, s -> index to s }.shuffled()
+    val newCorrect = indexed.indexOfFirst { it.first == correctIndex }
+    return ActiveQuestion(text, indexed.map { it.second }, newCorrect)
+}

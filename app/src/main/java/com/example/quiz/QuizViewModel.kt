@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 
 class QuizViewModel : ViewModel() {
 
-    private val questions = geographyQuestions
+    private var questions: List<ActiveQuestion> = emptyList()
 
     var currentIndex by mutableStateOf(0)
         private set
@@ -17,18 +17,32 @@ class QuizViewModel : ViewModel() {
         private set
     var finished by mutableStateOf(false)
         private set
+    var failed by mutableStateOf(false)
+        private set
+    var bestScore by mutableStateOf(0)
 
-    val currentQuestion: Question
+    val currentQuestion: ActiveQuestion
         get() = questions[currentIndex]
 
     val totalQuestions: Int
         get() = questions.size
+
+    fun startNewGame() {
+        questions = geographyQuestions.shuffled().map { it.shuffled() }
+        currentIndex = 0
+        score = 0
+        selectedAnswer = null
+        finished = false
+        failed = false
+    }
 
     fun selectAnswer(index: Int) {
         if (selectedAnswer != null) return
         selectedAnswer = index
         if (index == currentQuestion.correctIndex) {
             score += 10
+        } else {
+            failed = true
         }
     }
 
@@ -41,10 +55,9 @@ class QuizViewModel : ViewModel() {
         }
     }
 
-    fun restart() {
-        currentIndex = 0
-        score = 0
-        selectedAnswer = null
-        finished = false
+    fun restart() = startNewGame()
+
+    fun updateBest(newBest: Int) {
+        if (newBest > bestScore) bestScore = newBest
     }
 }

@@ -6,6 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -24,28 +25,26 @@ fun MenuScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "🌌 ГЕОВИКТОРИНА",
+            text = "🌍 ГЕОВИКТОРИНА",
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Serif,
             color = MaterialTheme.colorScheme.primary,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            text = "Космос ждёт.\nПроверь знания о планете.",
+            text = "Проверь знания о планете.",
             fontSize = 16.sp,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-            textAlign = TextAlign.Center,
-            lineHeight = 22.sp
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
+            textAlign = TextAlign.Center
         )
 
         Spacer(Modifier.height(64.dp))
 
         Button(
             onClick = onStart,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp),
+            modifier = Modifier.fillMaxWidth().height(60.dp),
             shape = RoundedCornerShape(16.dp)
         ) {
             Text("▶  Начать игру", fontSize = 20.sp, fontWeight = FontWeight.Bold)
@@ -55,9 +54,7 @@ fun MenuScreen(
 
         OutlinedButton(
             onClick = onExit,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp),
+            modifier = Modifier.fillMaxWidth().height(60.dp),
             shape = RoundedCornerShape(16.dp)
         ) {
             Text("✕  Выход", fontSize = 18.sp)
@@ -68,7 +65,7 @@ fun MenuScreen(
         Text(
             text = "5 вопросов · 10 очков за каждый",
             fontSize = 13.sp,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
         )
     }
 }

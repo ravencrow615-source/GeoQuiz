@@ -19,9 +19,9 @@ private val SandColorScheme = lightColorScheme(
     primary = Color(0xFF5D4037),
     onPrimary = Color(0xFFFFFFFF),
     secondary = Color(0xFF8D6E63),
-    background = Color(0xFFF5E6C8),
+    background = Color(0xFFF4E9D0),
     onBackground = Color(0xFF1E1E1E),
-    surface = Color(0xFFFAF0DC),
+    surface = Color(0xFFFAF3E3),
     onSurface = Color(0xFF1E1E1E),
     surfaceVariant = Color(0xFFEFE0C4),
     onSurfaceVariant = Color(0xFF1E1E1E)
@@ -65,7 +65,11 @@ fun QuizApp(onExit: () -> Unit) {
 
         Screen.QUIZ -> QuizScreen(
             viewModel = vm,
-            onFinish = { screen = Screen.RESULT }
+            onFinish = { screen = Screen.RESULT },
+            onReturnToMenu = {
+                vm.startNewGame()
+                screen = Screen.MENU
+            }
         )
 
         Screen.RESULT -> ResultScreen(

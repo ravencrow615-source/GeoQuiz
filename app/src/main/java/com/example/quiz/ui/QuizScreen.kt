@@ -5,7 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,43 +23,15 @@ private val WrongColor = Color(0xFFE53935)
 @Composable
 fun QuizScreen(
     viewModel: QuizViewModel,
-    onFinish: () -> Unit
+    onFinish: () -> Unit,
+    onReturnToMenu: () -> Unit
 ) {
     val q = viewModel.currentQuestion
     val selected = viewModel.selectedAnswer
 
-    if (viewModel.failed) {
-        AlertDialog(
-            onDismissRequest = { },
-            title = {
-                Text(
-                    "Садись, два!",
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Serif,
-                    color = Color.Black
-                )
-            },
-            text = {
-                Text(
-                    "Игра начинается сначала.",
-                    fontFamily = FontFamily.Serif,
-                    color = Color.Black
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = { viewModel.startNewGame() }
-                ) {
-                    Text(
-                        "Заново",
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Serif,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            },
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+    if (viewModel.returnToMenu) {
+        viewModel.clearReturnFlag()
+        onReturnToMenu()
     }
 
     Column(
@@ -168,7 +140,7 @@ fun QuizScreen(
 
         Spacer(Modifier.weight(1f))
 
-        if (selected != null && !viewModel.failed) {
+        if (selected != null && selected == q.correctIndex) {
             val isLast = viewModel.currentIndex == viewModel.totalQuestions - 1
             Button(
                 onClick = { if (isLast) onFinish() else viewModel.nextQuestion() },

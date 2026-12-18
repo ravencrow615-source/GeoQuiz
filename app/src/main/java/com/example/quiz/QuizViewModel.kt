@@ -17,7 +17,7 @@ class QuizViewModel : ViewModel() {
         private set
     var finished by mutableStateOf(false)
         private set
-    var failed by mutableStateOf(false)
+    var returnToMenu by mutableStateOf(false)
         private set
     var bestScore by mutableStateOf(0)
 
@@ -33,7 +33,7 @@ class QuizViewModel : ViewModel() {
         score = 0
         selectedAnswer = null
         finished = false
-        failed = false
+        returnToMenu = false
     }
 
     fun selectAnswer(index: Int) {
@@ -42,7 +42,7 @@ class QuizViewModel : ViewModel() {
         if (index == currentQuestion.correctIndex) {
             score += 10
         } else {
-            failed = true
+            returnToMenu = true
         }
     }
 
@@ -53,6 +53,10 @@ class QuizViewModel : ViewModel() {
         } else {
             finished = true
         }
+    }
+
+    fun clearReturnFlag() {
+        returnToMenu = false
     }
 
     fun restart() = startNewGame()

@@ -40,13 +40,12 @@ fun GameScreen(
     val player = vm.players.getOrNull(vm.currentPlayerIndex)
     val q = vm.currentQuestion
 
-    // Таймер на 10 секунд
     if (vm.showQuestion) {
         LaunchedEffect(vm.currentQuestion) {
-            vm.timerLeft = 10
+            vm.resetTimer()
             while (vm.timerLeft > 0) {
                 delay(1000)
-                vm.timerLeft -= 1
+                vm.tickTimer()
             }
             if (vm.timerLeft == 0) vm.timeout()
         }
@@ -59,7 +58,6 @@ fun GameScreen(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Верхняя строка: игрок + подсказки
         if (player != null) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -82,7 +80,6 @@ fun GameScreen(
 
         Spacer(Modifier.height(8.dp))
 
-        // Если показываем вопрос
         if (vm.showQuestion && q != null) {
             Text(
                 "Клетка ${vm.currentCell}: ${q.country}",
@@ -105,16 +102,13 @@ fun GameScreen(
                 fontWeight = FontWeight.Bold
             )
 
-            // Варианты ответа
             q.options.forEachIndexed { i, option ->
                 if (!vm.hiddenOptions.contains(i)) {
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(54.dp)
-                            .clickable {
-                                vm.answer(i)
-                            },
+                            .clickable { vm.answer(i) },
                         shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(2.dp, DarkBrown),
                         colors = CardDefaults.cardColors(containerColor = Paper)
@@ -136,7 +130,6 @@ fun GameScreen(
                 }
             }
 
-            // Подсказка 50/50
             if (player != null && player.hints > 0) {
                 OutlinedButton(
                     onClick = { vm.useHint() },
@@ -147,7 +140,6 @@ fun GameScreen(
             }
 
         } else if (vm.finished && vm.winner != null) {
-            // Победа
             Text(
                 "🏆 Победил ${vm.winner!!.name}!",
                 color = Terracotta,
@@ -169,7 +161,6 @@ fun GameScreen(
             }
 
         } else {
-            // Ожидание броска
             Text(
                 "🎲 Брось кубик!",
                 color = DarkBrown,

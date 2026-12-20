@@ -12,8 +12,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +33,7 @@ private val Cream = Color(0xFFFFF8E7)
 @Composable
 fun MenuScreen(
     onStart: () -> Unit,
+    onHowToPlay: () -> Unit,
     onExit: () -> Unit
 ) {
     var visible by remember { mutableStateOf(false) }
@@ -73,32 +74,20 @@ fun MenuScreen(
                     fontSize = 13.sp
                 )
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("🎓", fontSize = 20.sp)
-                Text("100%", color = DarkBrown, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("🏆", fontSize = 20.sp)
-                Text("5", color = DarkBrown, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            }
         }
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(Paper, SandBg)
-                    )
-                ),
+                .padding(12.dp),
             contentAlignment = Alignment.Center
         ) {
             Image(
                 painter = painterResource(id = R.drawable.logo),
                 contentDescription = "Логотип",
-                modifier = Modifier.size(260.dp)
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize()
             )
         }
 
@@ -115,7 +104,7 @@ fun MenuScreen(
                     animationSpec = tween(durationMillis = 500)
                 )
             ) {
-                GameButton("БЫСТРАЯ ИГРА", onStart, Terracotta, TerracottaDark)
+                GameButton("НАЧАТЬ ПУТЕШЕСТВИЕ", onStart, Terracotta, TerracottaDark)
             }
 
             AnimatedVisibility(
@@ -125,25 +114,21 @@ fun MenuScreen(
                     animationSpec = tween(durationMillis = 500, delayMillis = 150)
                 )
             ) {
-                GameButton("ВЫХОД", onExit, Olive, Color(0xFF4E6B41))
+                GameButton("КАК ИГРАТЬ?", onHowToPlay, Olive, Color(0xFF4E6B41))
+            }
+
+            AnimatedVisibility(
+                visible = visible,
+                enter = slideInHorizontally(
+                    initialOffsetX = { -it - 200 },
+                    animationSpec = tween(durationMillis = 500, delayMillis = 300)
+                )
+            ) {
+                GameButton("ВЫХОД", onExit, Color(0xFF7B5E57), Color(0xFF5D4037))
             }
         }
 
         Spacer(Modifier.height(20.dp))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(TopPanel)
-                .padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            BottomIcon("🏅", "РЕЙТИНГ")
-            BottomIcon("🎖️", "НАГРАДЫ")
-            BottomIcon("💎", "СТАТУС")
-            BottomIcon("ℹ️", "ПОМОЩЬ")
-            BottomIcon("⚙️", "НАСТРОЙКИ")
-        }
     }
 }
 
@@ -169,23 +154,10 @@ private fun GameButton(
     ) {
         Text(
             text,
-            fontSize = 20.sp,
+            fontSize = 18.sp,
             fontWeight = FontWeight.Black,
             fontFamily = FontFamily.Serif,
             color = Cream
-        )
-    }
-}
-
-@Composable
-private fun BottomIcon(emoji: String, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(emoji, fontSize = 26.sp)
-        Text(
-            label,
-            color = DarkBrown.copy(alpha = 0.8f),
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold
         )
     }
 }

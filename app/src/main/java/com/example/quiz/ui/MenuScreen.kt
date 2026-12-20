@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,11 +14,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.quiz.R
 
 private val SandBg = Color(0xFFF4E9D0)
 private val TopPanel = Color(0xFFE8D5B0)
@@ -93,27 +95,11 @@ fun MenuScreen(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .size(240.dp)
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(Terracotta, Olive, Color.Transparent)
-                        ),
-                        RoundedCornerShape(120.dp)
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    "ГЕО\nВИКТОРИНА",
-                    color = Cream,
-                    fontSize = 38.sp,
-                    fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.Serif,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 42.sp
-                )
-            }
+            Image(
+                painter = painterResource(id = R.drawable.logo),
+                contentDescription = "Логотип",
+                modifier = Modifier.size(260.dp)
+            )
         }
 
         Column(

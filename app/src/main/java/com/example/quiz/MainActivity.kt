@@ -11,8 +11,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.quiz.ui.HowToPlayScreen
 import com.example.quiz.ui.MenuScreen
-import com.example.quiz.ui.QuizScreen
+import com.example.quiz.ui.PlayersScreen
+import com.example.quiz.ui.GameScreen
 import com.example.quiz.ui.ResultScreen
 
 private val SandColorScheme = lightColorScheme(
@@ -27,7 +29,7 @@ private val SandColorScheme = lightColorScheme(
     onSurfaceVariant = Color(0xFF1E1E1E)
 )
 
-enum class Screen { MENU, QUIZ, RESULT }
+enum class Screen { MENU, HOW_TO_PLAY, PLAYERS, GAME, RESULT }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,7 +40,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    QuizApp(onExit = { finish() })
+                    AppNav(onExit = { finish() })
                 }
             }
         }
@@ -46,30 +48,34 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun QuizApp(onExit: () -> Unit) {
+fun AppNav(onExit: () -> Unit) {
     val vm: QuizViewModel = viewModel()
     var screen by remember { mutableStateOf(Screen.MENU) }
-
-    LaunchedEffect(vm.finished) {
-        if (vm.finished) screen = Screen.RESULT
-    }
+    var playerCount by remember { mutableStateOf(2) }
 
     when (screen) {
         Screen.MENU -> MenuScreen(
-            onStart = {
-                vm.startNewGame()
-                screen = Screen.QUIZ
-            },
+            onStart = { screen = Screen.PLAYERS },
+            onHowToPlay = { screen = Screen.HOW_TO_PLAY },
             onExit = onExit
         )
 
-        Screen.QUIZ -> QuizScreen(
-            viewModel = vm,
-            onFinish = { screen = Screen.RESULT },
-            onReturnToMenu = {
+        Screen.HOW_TO_PLAY -> HowToPlayScreen(
+            onBack = { screen = Screen.MENU }
+        )
+
+        Screen.PLAYERS -> PlayersScreen(
+            onBack = { screen = Screen.MENU },
+            onStartGame = { count ->
+                playerCount = count
                 vm.startNewGame()
-                screen = Screen.MENU
+                screen = Screen.GAME
             }
+        )
+
+        Screen.GAME -> GameScreen(
+            playerCount = playerCount,
+            onExitToMenu = { screen = Screen.MENU }
         )
 
         Screen.RESULT -> ResultScreen(
@@ -78,11 +84,9 @@ fun QuizApp(onExit: () -> Unit) {
             bestScore = vm.bestScore,
             onRestart = {
                 vm.startNewGame()
-                screen = Screen.QUIZ
+                screen = Screen.GAME
             },
-            onMenu = {
-                screen = Screen.MENU
-            }
+            onMenu = { screen = Screen.MENU }
         )
     }
 }

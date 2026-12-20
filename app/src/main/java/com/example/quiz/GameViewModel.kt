@@ -1,0 +1,127 @@
+package com.example.quiz
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+
+data class PlayerState(
+    val name: String,
+    val color: Long,
+    var position: Int = 0,
+    var hints: Int = 1
+)
+
+class GameViewModel : ViewModel() {
+
+    val players = mutableStateListOf<PlayerState>()
+
+    var currentPlayerIndex by mutableStateOf(0)
+        private set
+    var dice by mutableStateOf<Int?>(null)
+        private set
+    var currentQuestion by mutableStateOf<Question?>(null)
+        private set
+    var currentCell by mutableStateOf(0)
+        private set
+    var showQuestion by mutableStateOf(false)
+        private set
+    var timerLeft by mutableStateOf(10)
+        private set
+    var finished by mutableStateOf(false)
+        private set
+    var winner by mutableStateOf<PlayerState?>(null)
+        private set
+    var hiddenOptions by mutableStateOf<List<Int>>(emptyList())
+        private set
+
+    val totalCells: Int
+        get() = geographyQuestions.size
+
+    fun startGame(playerCount: Int) {
+        players.clear()
+        val colors = listOf(
+            0xFF4CAF50, // зелёный
+            0xFFF44336, // красный
+            0xFF2196F3, // синий
+            0xFFFFC107  // жёлтый
+        ).shuffled()
+        for (i in 1..playerCount) {
+            players.add(PlayerState("Игрок $i", colors[i - 1]))
+        }
+        currentPlayerIndex = 0
+        dice = null
+        currentQuestion = null
+        currentCell = 0
+        showQuestion = false
+        finished = false
+        winner = null
+        timerLeft = 10
+        hiddenOptions = emptyList()
+    }
+
+    fun rollDice() {
+        if (showQuestion || finished) return
+        val roll = (1..6).random()
+        dice = roll
+        val player = players[currentPlayerIndex]
+        val newPos = player.position + roll
+
+        if (newPos >= totalCells - 1) {
+            player.position = totalCells - 1
+            finished = true
+            winner = player
+            return
+        }
+
+        player.position = newPos
+        currentCell = newPos + 1
+        currentQuestion = geographyQuestions[newPos]
+        showQuestion = true
+        timerLeft = 10
+        hiddenOptions = emptyList()
+    }
+
+    fun useHint() {
+        val q = currentQuestion ?: return
+        val player = players[currentPlayerIndex]
+        if (player.hints <= 0 || hiddenOptions.isNotEmpty()) return
+        player.hints -= 1
+        hiddenOptions = q.options.indices
+            .filter { it != q.correctIndex }
+            .shuffled()
+            .take(2)
+    }
+
+    fun answer(index: Int) {
+        val q = currentQuestion ?: return
+        val correct = index == q.correctIndex
+        val player = players[currentPlayerIndex]
+
+        if (correct) {
+            if (q.bonus == Bonus.PLUS_HINT) player.hints += 1
+        } else {
+            if (q.bonus == Bonus.MINUS_HINT && player.hints > 0) player.hints -= 1
+        }
+
+        nextTurn()
+    }
+
+    fun timeout() {
+        nextTurn()
+    }
+
+    private fun nextTurn() {
+        showQuestion = false
+        currentQuestion = null
+        dice = null
+        hiddenOptions = emptyList()
+        currentPlayerIndex = (currentPlayerIndex + 1) % players.size
+        timerLeft = 10
+    }
+
+    fun restart() {
+        startGame(players.size)
+    }
+}

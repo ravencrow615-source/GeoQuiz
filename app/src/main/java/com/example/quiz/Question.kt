@@ -1,7 +1,5 @@
 package com.example.quiz
 
-import kotlin.random.Random
-
 data class Question(
     val country: String,
     val text: String,
@@ -12,7 +10,6 @@ data class Question(
 
 enum class Bonus { NONE, PLUS_HINT, MINUS_HINT }
 
-// Пока 20 стран для теста (потом расширим до 195)
 val geographyQuestions = listOf(
     Question("Россия", "Какая самая длинная река в России?", listOf("Волга", "Обь", "Лена", "Енисей"), 0, Bonus.NONE),
     Question("Норвегия", "Какая страна известна своими фьордами?", listOf("Швеция", "Норвегия", "Дания", "Финляндия"), 1, Bonus.PLUS_HINT),

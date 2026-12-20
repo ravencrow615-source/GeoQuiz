@@ -10,12 +10,10 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.quiz.ui.GameScreen
 import com.example.quiz.ui.HowToPlayScreen
 import com.example.quiz.ui.MenuScreen
 import com.example.quiz.ui.PlayersScreen
-import com.example.quiz.ui.GameScreen
-import com.example.quiz.ui.ResultScreen
 
 private val SandColorScheme = lightColorScheme(
     primary = Color(0xFF5D4037),
@@ -29,7 +27,7 @@ private val SandColorScheme = lightColorScheme(
     onSurfaceVariant = Color(0xFF1E1E1E)
 )
 
-enum class Screen { MENU, HOW_TO_PLAY, PLAYERS, GAME, RESULT }
+enum class Screen { MENU, HOW_TO_PLAY, PLAYERS, GAME }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,7 +47,6 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AppNav(onExit: () -> Unit) {
-    val vm: QuizViewModel = viewModel()
     var screen by remember { mutableStateOf(Screen.MENU) }
     var playerCount by remember { mutableStateOf(2) }
 
@@ -68,7 +65,6 @@ fun AppNav(onExit: () -> Unit) {
             onBack = { screen = Screen.MENU },
             onStartGame = { count ->
                 playerCount = count
-                vm.startNewGame()
                 screen = Screen.GAME
             }
         )
@@ -76,17 +72,6 @@ fun AppNav(onExit: () -> Unit) {
         Screen.GAME -> GameScreen(
             playerCount = playerCount,
             onExitToMenu = { screen = Screen.MENU }
-        )
-
-        Screen.RESULT -> ResultScreen(
-            score = vm.score,
-            maxScore = vm.totalQuestions * 10,
-            bestScore = vm.bestScore,
-            onRestart = {
-                vm.startNewGame()
-                screen = Screen.GAME
-            },
-            onMenu = { screen = Screen.MENU }
         )
     }
 }

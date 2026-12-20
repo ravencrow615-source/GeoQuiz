@@ -42,10 +42,7 @@ class GameViewModel : ViewModel() {
     fun startGame(playerCount: Int) {
         players.clear()
         val colors = listOf(
-            0xFF4CAF50, // зелёный
-            0xFFF44336, // красный
-            0xFF2196F3, // синий
-            0xFFFFC107  // жёлтый
+            0xFF4CAF50, 0xFFF44336, 0xFF2196F3, 0xFFFFC107
         ).shuffled()
         for (i in 1..playerCount) {
             players.add(PlayerState("Игрок $i", colors[i - 1]))
@@ -108,9 +105,11 @@ class GameViewModel : ViewModel() {
         nextTurn()
     }
 
-    fun timeout() {
-        nextTurn()
-    }
+    fun timeout() = nextTurn()
+
+    fun resetTimer() { timerLeft = 10 }
+
+    fun tickTimer() { if (timerLeft > 0) timerLeft -= 1 }
 
     private fun nextTurn() {
         showQuestion = false

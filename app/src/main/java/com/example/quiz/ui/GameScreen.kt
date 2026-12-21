@@ -1,6 +1,7 @@
 package com.example.quiz.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,6 +13,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -20,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.quiz.GameViewModel
+import com.example.quiz.R
 import com.example.quiz.geographyQuestions
 import kotlinx.coroutines.delay
 
@@ -58,6 +62,14 @@ fun GameScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize().background(SeaBg)) {
+        Image(
+            painter = painterResource(id = R.drawable.map_bg),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alpha = 0.15f,
+            modifier = Modifier.fillMaxSize()
+        )
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -274,7 +286,7 @@ fun GameScreen(
                     )
                     Spacer(Modifier.height(24.dp))
                     Text(
-                        "«${vm.winnerPhrase}»",
+                        vm.winnerPhrase,
                         color = TextDark.copy(alpha = 0.85f),
                         fontSize = 18.sp,
                         fontStyle = FontStyle.Italic,

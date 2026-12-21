@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -31,12 +32,12 @@ private val WrongColor = Color(0xFFE53935)
 
 @Composable
 fun GameScreen(
-    playerCount: Int,
+    playerNames: List<String>,
     onExitToMenu: () -> Unit
 ) {
     val vm: GameViewModel = viewModel()
-    LaunchedEffect(playerCount) {
-        if (vm.players.isEmpty()) vm.startGame(playerCount)
+    LaunchedEffect(playerNames) {
+        if (vm.players.isEmpty() && playerNames.isNotEmpty()) vm.startGame(playerNames)
     }
 
     val player = vm.players.getOrNull(vm.currentPlayerIndex)
@@ -177,14 +178,31 @@ fun GameScreen(
 
             } else if (vm.finished && vm.winner != null) {
                 Text(
-                    "🏆 Победил ${vm.winner!!.name}!",
+                    "У нас есть победитель!",
                     color = Terracotta,
-                    fontSize = 30.sp,
+                    fontSize = 28.sp,
                     fontWeight = FontWeight.Black,
                     fontFamily = FontFamily.Serif,
                     textAlign = TextAlign.Center
                 )
-                Spacer(Modifier.height(24.dp))
+                Text(
+                    vm.winner!!.name,
+                    color = DarkBrown,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Serif,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    vm.winnerPhrase,
+                    color = DarkBrown.copy(alpha = 0.8f),
+                    fontSize = 16.sp,
+                    fontStyle = FontStyle.Italic,
+                    textAlign = TextAlign.Center,
+                    fontFamily = FontFamily.Serif
+                )
+                Spacer(Modifier.height(32.dp))
                 Button(
                     onClick = onExitToMenu,
                     modifier = Modifier

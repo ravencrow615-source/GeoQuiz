@@ -10,7 +10,8 @@ data class PlayerState(
     val name: String,
     val color: Long,
     var position: Int = 0,
-    var hints: Int = 1
+    var hints: Int = 1,
+    var skipNextTurn: Boolean = false
 )
 
 class GameViewModel : ViewModel() {
@@ -27,7 +28,7 @@ class GameViewModel : ViewModel() {
         private set
     var showQuestion by mutableStateOf(false)
         private set
-    var timerLeft by mutableStateOf(10)
+    var timerLeft by mutableStateOf(15)
         private set
     var finished by mutableStateOf(false)
         private set
@@ -36,7 +37,6 @@ class GameViewModel : ViewModel() {
     var hiddenOptions by mutableStateOf<List<Int>>(emptyList())
         private set
 
-    // Новые состояния для окон
     var showRollResult by mutableStateOf(false)
         private set
     var showAnswerResult by mutableStateOf(false)
@@ -46,6 +46,9 @@ class GameViewModel : ViewModel() {
     var lastAnswerIndex by mutableStateOf<Int?>(null)
         private set
     var answerMessage by mutableStateOf("")
+        private set
+
+    var skipMessage by mutableStateOf<String?>(null)
         private set
 
     val totalCells: Int
@@ -73,13 +76,14 @@ class GameViewModel : ViewModel() {
         showQuestion = false
         finished = false
         winner = null
-        timerLeft = 10
+        timerLeft = 15
         hiddenOptions = emptyList()
         showRollResult = false
         showAnswerResult = false
         lastAnswerCorrect = false
         lastAnswerIndex = null
         answerMessage = ""
+        skipMessage = null
     }
 
     fun rollDice() {
@@ -105,7 +109,7 @@ class GameViewModel : ViewModel() {
     fun confirmRollResult() {
         showRollResult = false
         showQuestion = true
-        timerLeft = 10
+        timerLeft = 15
         hiddenOptions = emptyList()
     }
 
@@ -123,9 +127,16 @@ class GameViewModel : ViewModel() {
     fun answer(index: Int) {
         val q = currentQuestion ?: return
         if (showAnswerResult) return
+        val player = players[currentPlayerIndex]
+
         lastAnswerCorrect = index == q.correctIndex
         lastAnswerIndex = index
         answerMessage = if (lastAnswerCorrect) "Молодец! Это правильный ответ!" else wrongMessages.random()
+
+        if (!lastAnswerCorrect) {
+            player.skipNextTurn = true
+        }
+
         showAnswerResult = true
     }
 
@@ -137,14 +148,16 @@ class GameViewModel : ViewModel() {
 
     fun timeout() {
         if (showAnswerResult) return
+        val player = players[currentPlayerIndex]
         lastAnswerCorrect = false
         lastAnswerIndex = null
         answerMessage = wrongMessages.random()
+        player.skipNextTurn = true
         showAnswerResult = true
     }
 
     fun resetTimer() {
-        timerLeft = 10
+        timerLeft = 15
     }
 
     fun tickTimer() {
@@ -157,8 +170,28 @@ class GameViewModel : ViewModel() {
         currentQuestion = null
         dice = null
         hiddenOptions = emptyList()
-        currentPlayerIndex = (currentPlayerIndex + 1) % players.size
-        timerLeft = 10
+        timerLeft = 15
+
+        if (players.isEmpty()) return
+        var next = (currentPlayerIndex + 1) % players.size
+        var guard = 0
+        val skippedNames = mutableListOf<String>()
+
+        while (players[next].skipNextTurn && guard < players.size) {
+            players[next].skipNextTurn = false
+            skippedNames.add(players[next].name)
+            next = (next + 1) % players.size
+            guard++
+        }
+
+        currentPlayerIndex = next
+        skipMessage = if (skippedNames.isNotEmpty()) {
+            "Пропуск хода: " + skippedNames.joinToString(", ")
+        } else null
+    }
+
+    fun clearSkipMessage() {
+        skipMessage = null
     }
 
     fun restart() {

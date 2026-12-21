@@ -2,8 +2,10 @@ package com.example.quiz.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -61,26 +63,42 @@ fun GameScreen(
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // ── Верхняя плашка игрока ─────────────────────────────
             if (player != null) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        "Ходит: ${player.name}",
-                        color = DarkBrown,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp,
-                        fontFamily = FontFamily.Serif
-                    )
-                    Row {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .background(Color(player.color), CircleShape)
+                                .border(2.dp, DarkBrown, CircleShape)
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            "Ходит: ${player.name}",
+                            color = DarkBrown,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp,
+                            fontFamily = FontFamily.SansSerif
+                        )
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("💡", fontSize = 18.sp)
-                        Text(" ${player.hints}", color = DarkBrown, fontWeight = FontWeight.Bold)
+                        Text(
+                            " ${player.hints}",
+                            color = DarkBrown,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Monospace
+                        )
                     }
                 }
             }
 
+            // ── Плашка пропуска хода ──────────────────────────────
             val skip = vm.skipMessage
             if (skip != null) {
                 Card(
@@ -98,6 +116,7 @@ fun GameScreen(
                             color = Cream,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
+                            fontFamily = FontFamily.SansSerif,
                             modifier = Modifier.weight(1f)
                         )
                         TextButton(onClick = { vm.clearSkipMessage() }) {
@@ -109,28 +128,54 @@ fun GameScreen(
 
             Spacer(Modifier.height(8.dp))
 
+            // ── Экран вопроса ─────────────────────────────────────
             if (vm.showQuestion && q != null) {
                 Text(
                     "Клетка ${vm.currentCell}: ${q.country}",
                     color = Terracotta,
-                    fontSize = 22.sp,
+                    fontSize = 24.sp,
                     fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.Serif
+                    fontFamily = FontFamily.Serif,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    "Вопрос: ${q.text}",
+                    q.text,
                     color = DarkBrown,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Serif
-                )
-                Text(
-                    "⏱ ${vm.timerLeft} сек",
-                    color = if (vm.timerLeft <= 3) WrongColor else DarkBrown,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
+                    fontFamily = FontFamily.Serif,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
                 )
 
+                // Таймер: число + полоса
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "${vm.timerLeft} сек",
+                        color = if (vm.timerLeft <= 3) WrongColor else DarkBrown,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Monospace
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    LinearProgressIndicator(
+                        progress = { vm.timerLeft / 15f },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(8.dp),
+                        color = if (vm.timerLeft <= 3) WrongColor else Terracotta,
+                        trackColor = Paper
+                    )
+                }
+
+                Spacer(Modifier.height(8.dp))
+
+                // Варианты ответа с буквами A–D
+                val letters = listOf("A", "B", "C", "D")
                 q.options.forEachIndexed { i, option ->
                     if (!vm.hiddenOptions.contains(i)) {
                         val isSelected = vm.lastAnswerIndex == i
@@ -144,81 +189,129 @@ fun GameScreen(
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(54.dp)
+                                .height(58.dp)
                                 .clickable(enabled = !vm.showAnswerResult) { vm.answer(i) },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(14.dp),
                             border = BorderStroke(2.dp, DarkBrown),
                             colors = CardDefaults.cardColors(containerColor = bgColor)
                         ) {
-                            Box(
+                            Row(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(horizontal = 16.dp),
-                                contentAlignment = Alignment.CenterStart
+                                    .padding(horizontal = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .background(
+                                            if (isSelected) Color.White.copy(alpha = 0.25f)
+                                            else Terracotta.copy(alpha = 0.15f),
+                                            CircleShape
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        letters[i],
+                                        color = textColor,
+                                        fontWeight = FontWeight.Black,
+                                        fontSize = 16.sp,
+                                        fontFamily = FontFamily.SansSerif
+                                    )
+                                }
+                                Spacer(Modifier.width(12.dp))
                                 Text(
                                     option,
                                     color = textColor,
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 16.sp
+                                    fontSize = 17.sp,
+                                    fontFamily = FontFamily.SansSerif
                                 )
                             }
                         }
                     }
                 }
 
+                // Подсказка 50/50
                 if (player != null && player.hints > 0 && !vm.showAnswerResult) {
                     OutlinedButton(
                         onClick = { vm.useHint() },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = DarkBrown.copy(alpha = 0.7f)
+                        )
                     ) {
-                        Text("💡 50/50")
+                        Text(
+                            "💡 50/50",
+                            fontFamily = FontFamily.SansSerif,
+                            fontSize = 15.sp
+                        )
                     }
                 }
 
+            // ── Экран победителя ──────────────────────────────────
             } else if (vm.finished && vm.winner != null) {
-                Text(
-                    "У нас есть победитель!",
-                    color = Terracotta,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.Serif,
-                    textAlign = TextAlign.Center
-                )
-                Text(
-                    vm.winner!!.name,
-                    color = DarkBrown,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Serif,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    vm.winnerPhrase,
-                    color = DarkBrown.copy(alpha = 0.8f),
-                    fontSize = 16.sp,
-                    fontStyle = FontStyle.Italic,
-                    textAlign = TextAlign.Center,
-                    fontFamily = FontFamily.Serif
-                )
-                Spacer(Modifier.height(32.dp))
-                Button(
-                    onClick = onExitToMenu,
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(58.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Terracotta)
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("В меню", color = Cream, fontWeight = FontWeight.Bold)
+                    Text("🏆", fontSize = 72.sp)
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        "У нас есть победитель!",
+                        color = Terracotta,
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Black,
+                        fontFamily = FontFamily.Serif,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        vm.winner!!.name,
+                        color = DarkBrown,
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Serif,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(24.dp))
+                    Text(
+                        "«${vm.winnerPhrase}»",
+                        color = DarkBrown.copy(alpha = 0.85f),
+                        fontSize = 18.sp,
+                        fontStyle = FontStyle.Italic,
+                        textAlign = TextAlign.Center,
+                        fontFamily = FontFamily.Cursive
+                    )
+                    Spacer(Modifier.height(40.dp))
+                    Button(
+                        onClick = onExitToMenu,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(58.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Terracotta)
+                    ) {
+                        Text(
+                            "В меню",
+                            color = Cream,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.SansSerif
+                        )
+                    }
                 }
 
+            // ── Ожидание броска ───────────────────────────────────
             } else {
+                Spacer(Modifier.weight(1f))
                 Text(
                     "🎲 Брось кубик!",
                     color = DarkBrown,
-                    fontSize = 22.sp,
+                    fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Serif,
                     modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -237,13 +330,15 @@ fun GameScreen(
                         "🎲 Бросить кубик",
                         color = Cream,
                         fontSize = 20.sp,
-                        fontWeight = FontWeight.Black
+                        fontWeight = FontWeight.Black,
+                        fontFamily = FontFamily.SansSerif
                     )
                 }
+                Spacer(Modifier.weight(1f))
             }
         }
 
-        // Окно результата броска
+        // ── Окно результата броска ───────────────────────────────
         if (vm.showRollResult && q != null) {
             var spinning by remember { mutableStateOf(true) }
             var spinCountry by remember { mutableStateOf(geographyQuestions.first().country) }
@@ -267,7 +362,7 @@ fun GameScreen(
                     Text(
                         "🎲 На кубике выпало ${vm.dice}",
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = FontFamily.SansSerif,
                         color = DarkBrown
                     )
                 },
@@ -278,16 +373,17 @@ fun GameScreen(
                             else "Клетка ${vm.currentCell}: ${q.country}",
                             fontFamily = FontFamily.Serif,
                             color = DarkBrown,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 17.sp
                         )
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(10.dp))
                         if (!spinning) {
                             Text(
                                 "Внимание! Вопрос!",
                                 fontFamily = FontFamily.Serif,
                                 color = Terracotta,
                                 fontWeight = FontWeight.Black,
-                                fontSize = 16.sp
+                                fontSize = 17.sp
                             )
                         }
                     }
@@ -304,7 +400,7 @@ fun GameScreen(
             )
         }
 
-        // Окно результата ответа
+        // ── Окно результата ответа ───────────────────────────────
         if (vm.showAnswerResult) {
             AlertDialog(
                 onDismissRequest = { },
@@ -320,7 +416,8 @@ fun GameScreen(
                     Text(
                         vm.answerMessage,
                         fontFamily = FontFamily.Serif,
-                        color = DarkBrown
+                        color = DarkBrown,
+                        fontSize = 16.sp
                     )
                 },
                 confirmButton = {

@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.quiz.GameViewModel
+import com.example.quiz.geographyQuestions
 import kotlinx.coroutines.delay
 
 private val SandBg = Color(0xFFF4E9D0)
@@ -41,7 +42,6 @@ fun GameScreen(
     val player = vm.players.getOrNull(vm.currentPlayerIndex)
     val q = vm.currentQuestion
 
-    // Таймер
     if (vm.showQuestion && !vm.showAnswerResult) {
         LaunchedEffect(vm.currentQuestion) {
             vm.resetTimer()
@@ -53,11 +53,7 @@ fun GameScreen(
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(SandBg)
-    ) {
+    Box(modifier = Modifier.fillMaxSize().background(SandBg)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -80,6 +76,32 @@ fun GameScreen(
                     Row {
                         Text("💡", fontSize = 18.sp)
                         Text(" ${player.hints}", color = DarkBrown, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            val skip = vm.skipMessage
+            if (skip != null) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = Terracotta)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            skip,
+                            color = Cream,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = { vm.clearSkipMessage() }) {
+                            Text("OK", color = Cream, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
@@ -205,25 +227,58 @@ fun GameScreen(
 
         // Окно результата броска
         if (vm.showRollResult && q != null) {
+            var spinning by remember { mutableStateOf(true) }
+            var spinCountry by remember { mutableStateOf(geographyQuestions.first().country) }
+
+            LaunchedEffect(vm.showRollResult) {
+                if (vm.showRollResult) {
+                    spinning = true
+                    val startTime = System.currentTimeMillis()
+                    val duration = 2000L
+                    while (System.currentTimeMillis() - startTime < duration) {
+                        spinCountry = geographyQuestions.random().country
+                        delay(60)
+                    }
+                    spinning = false
+                }
+            }
+
             AlertDialog(
                 onDismissRequest = { },
                 title = {
                     Text(
-                        "🎲 Выпало ${vm.dice}",
+                        "🎲 На кубике выпало ${vm.dice}",
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Serif,
                         color = DarkBrown
                     )
                 },
                 text = {
-                    Text(
-                        "Клетка ${vm.currentCell}: ${q.country}",
-                        fontFamily = FontFamily.Serif,
-                        color = DarkBrown
-                    )
+                    Column {
+                        Text(
+                            if (spinning) "Клетка ${vm.currentCell}: $spinCountry"
+                            else "Клетка ${vm.currentCell}: ${q.country}",
+                            fontFamily = FontFamily.Serif,
+                            color = DarkBrown,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        if (!spinning) {
+                            Text(
+                                "Внимание! Вопрос!",
+                                fontFamily = FontFamily.Serif,
+                                color = Terracotta,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 16.sp
+                            )
+                        }
+                    }
                 },
                 confirmButton = {
-                    TextButton(onClick = { vm.confirmRollResult() }) {
+                    TextButton(
+                        onClick = { vm.confirmRollResult() },
+                        enabled = !spinning
+                    ) {
                         Text("OK", fontWeight = FontWeight.Bold)
                     }
                 },

@@ -23,12 +23,13 @@ import com.example.quiz.GameViewModel
 import com.example.quiz.geographyQuestions
 import kotlinx.coroutines.delay
 
-private val SandBg = Color(0xFFF4E9D0)
-private val Paper = Color(0xFFFAF3E3)
-private val DarkBrown = Color(0xFF3E2723)
-private val Terracotta = Color(0xFFC97B4A)
-private val TerracottaDark = Color(0xFFA85E33)
-private val Cream = Color(0xFFFFF8E7)
+private val SeaBg = Color(0xFFE8F4F8)
+private val CardBg = Color(0xFFFFFFFF)
+private val TextDark = Color(0xFF1B3A4B)
+private val AccentGold = Color(0xFFF29F05)
+private val AccentGoldDark = Color(0xFFC87F00)
+private val AccentBlue = Color(0xFF1E88E5)
+private val LightBlue = Color(0xFFD6EAF2)
 private val CorrectColor = Color(0xFF4CAF50)
 private val WrongColor = Color(0xFFE53935)
 
@@ -56,14 +57,13 @@ fun GameScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(SandBg)) {
+    Box(modifier = Modifier.fillMaxSize().background(SeaBg)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // ── Верхняя плашка игрока ─────────────────────────────
             if (player != null) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -75,12 +75,12 @@ fun GameScreen(
                             modifier = Modifier
                                 .size(28.dp)
                                 .background(Color(player.color), CircleShape)
-                                .border(2.dp, DarkBrown, CircleShape)
+                                .border(2.dp, TextDark, CircleShape)
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
                             "Ходит: ${player.name}",
-                            color = DarkBrown,
+                            color = TextDark,
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
                             fontFamily = FontFamily.SansSerif
@@ -90,7 +90,7 @@ fun GameScreen(
                         Text("💡", fontSize = 18.sp)
                         Text(
                             " ${player.hints}",
-                            color = DarkBrown,
+                            color = TextDark,
                             fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Monospace
                         )
@@ -98,13 +98,12 @@ fun GameScreen(
                 }
             }
 
-            // ── Плашка пропуска хода ──────────────────────────────
             val skip = vm.skipMessage
             if (skip != null) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = Terracotta)
+                    colors = CardDefaults.cardColors(containerColor = AccentGold)
                 ) {
                     Row(
                         modifier = Modifier.padding(12.dp),
@@ -113,14 +112,14 @@ fun GameScreen(
                     ) {
                         Text(
                             skip,
-                            color = Cream,
+                            color = TextDark,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
                             fontFamily = FontFamily.SansSerif,
                             modifier = Modifier.weight(1f)
                         )
                         TextButton(onClick = { vm.clearSkipMessage() }) {
-                            Text("OK", color = Cream, fontWeight = FontWeight.Bold)
+                            Text("OK", color = TextDark, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -128,11 +127,10 @@ fun GameScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            // ── Экран вопроса ─────────────────────────────────────
             if (vm.showQuestion && q != null) {
                 Text(
                     "Клетка ${vm.currentCell}: ${q.country}",
-                    color = Terracotta,
+                    color = AccentGold,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Black,
                     fontFamily = FontFamily.Serif,
@@ -141,7 +139,7 @@ fun GameScreen(
                 )
                 Text(
                     q.text,
-                    color = DarkBrown,
+                    color = TextDark,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Serif,
@@ -149,14 +147,13 @@ fun GameScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // Таймер: число + полоса
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         "${vm.timerLeft} сек",
-                        color = if (vm.timerLeft <= 3) WrongColor else DarkBrown,
+                        color = if (vm.timerLeft <= 3) WrongColor else TextDark,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace
@@ -167,14 +164,13 @@ fun GameScreen(
                         modifier = Modifier
                             .weight(1f)
                             .height(8.dp),
-                        color = if (vm.timerLeft <= 3) WrongColor else Terracotta,
-                        trackColor = Paper
+                        color = if (vm.timerLeft <= 3) WrongColor else AccentBlue,
+                        trackColor = LightBlue
                     )
                 }
 
                 Spacer(Modifier.height(8.dp))
 
-                // Варианты ответа с буквами A–D
                 val letters = listOf("A", "B", "C", "D")
                 q.options.forEachIndexed { i, option ->
                     if (!vm.hiddenOptions.contains(i)) {
@@ -182,9 +178,9 @@ fun GameScreen(
                         val bgColor = when {
                             isSelected && vm.lastAnswerCorrect -> CorrectColor
                             isSelected && !vm.lastAnswerCorrect -> WrongColor
-                            else -> Paper
+                            else -> CardBg
                         }
-                        val textColor = if (isSelected) Color.White else DarkBrown
+                        val textColor = if (isSelected) Color.White else TextDark
 
                         Card(
                             modifier = Modifier
@@ -192,7 +188,7 @@ fun GameScreen(
                                 .height(58.dp)
                                 .clickable(enabled = !vm.showAnswerResult) { vm.answer(i) },
                             shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(2.dp, DarkBrown),
+                            border = BorderStroke(2.dp, TextDark),
                             colors = CardDefaults.cardColors(containerColor = bgColor)
                         ) {
                             Row(
@@ -206,7 +202,7 @@ fun GameScreen(
                                         .size(34.dp)
                                         .background(
                                             if (isSelected) Color.White.copy(alpha = 0.25f)
-                                            else Terracotta.copy(alpha = 0.15f),
+                                            else LightBlue,
                                             CircleShape
                                         ),
                                     contentAlignment = Alignment.Center
@@ -232,14 +228,13 @@ fun GameScreen(
                     }
                 }
 
-                // Подсказка 50/50
                 if (player != null && player.hints > 0 && !vm.showAnswerResult) {
                     OutlinedButton(
                         onClick = { vm.useHint() },
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = DarkBrown.copy(alpha = 0.7f)
+                            contentColor = TextDark.copy(alpha = 0.7f)
                         )
                     ) {
                         Text(
@@ -250,7 +245,6 @@ fun GameScreen(
                     }
                 }
 
-            // ── Экран победителя ──────────────────────────────────
             } else if (vm.finished && vm.winner != null) {
                 Column(
                     modifier = Modifier
@@ -263,7 +257,7 @@ fun GameScreen(
                     Spacer(Modifier.height(12.dp))
                     Text(
                         "У нас есть победитель!",
-                        color = Terracotta,
+                        color = AccentGold,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Black,
                         fontFamily = FontFamily.Serif,
@@ -272,7 +266,7 @@ fun GameScreen(
                     Spacer(Modifier.height(8.dp))
                     Text(
                         vm.winner!!.name,
-                        color = DarkBrown,
+                        color = TextDark,
                         fontSize = 32.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Serif,
@@ -281,7 +275,7 @@ fun GameScreen(
                     Spacer(Modifier.height(24.dp))
                     Text(
                         "«${vm.winnerPhrase}»",
-                        color = DarkBrown.copy(alpha = 0.85f),
+                        color = TextDark.copy(alpha = 0.85f),
                         fontSize = 18.sp,
                         fontStyle = FontStyle.Italic,
                         textAlign = TextAlign.Center,
@@ -294,23 +288,24 @@ fun GameScreen(
                             .fillMaxWidth()
                             .height(58.dp),
                         shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Terracotta)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = AccentGold,
+                            contentColor = TextDark
+                        )
                     ) {
                         Text(
                             "В меню",
-                            color = Cream,
                             fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.SansSerif
                         )
                     }
                 }
 
-            // ── Ожидание броска ───────────────────────────────────
             } else {
                 Spacer(Modifier.weight(1f))
                 Text(
                     "🎲 Брось кубик!",
-                    color = DarkBrown,
+                    color = TextDark,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Serif,
@@ -323,12 +318,14 @@ fun GameScreen(
                         .fillMaxWidth()
                         .height(64.dp),
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Terracotta),
-                    border = BorderStroke(2.dp, TerracottaDark)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = AccentGold,
+                        contentColor = TextDark
+                    ),
+                    border = BorderStroke(2.dp, AccentGoldDark)
                 ) {
                     Text(
                         "🎲 Бросить кубик",
-                        color = Cream,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Black,
                         fontFamily = FontFamily.SansSerif
@@ -338,7 +335,6 @@ fun GameScreen(
             }
         }
 
-        // ── Окно результата броска ───────────────────────────────
         if (vm.showRollResult && q != null) {
             var spinning by remember { mutableStateOf(true) }
             var spinCountry by remember { mutableStateOf(geographyQuestions.first().country) }
@@ -363,7 +359,7 @@ fun GameScreen(
                         "🎲 На кубике выпало ${vm.dice}",
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.SansSerif,
-                        color = DarkBrown
+                        color = TextDark
                     )
                 },
                 text = {
@@ -372,7 +368,7 @@ fun GameScreen(
                             if (spinning) "Клетка ${vm.currentCell}: $spinCountry"
                             else "Клетка ${vm.currentCell}: ${q.country}",
                             fontFamily = FontFamily.Serif,
-                            color = DarkBrown,
+                            color = TextDark,
                             fontWeight = FontWeight.Bold,
                             fontSize = 17.sp
                         )
@@ -381,7 +377,7 @@ fun GameScreen(
                             Text(
                                 "Внимание! Вопрос!",
                                 fontFamily = FontFamily.Serif,
-                                color = Terracotta,
+                                color = AccentBlue,
                                 fontWeight = FontWeight.Black,
                                 fontSize = 17.sp
                             )
@@ -396,11 +392,10 @@ fun GameScreen(
                         Text("OK", fontWeight = FontWeight.Bold)
                     }
                 },
-                containerColor = Paper
+                containerColor = CardBg
             )
         }
 
-        // ── Окно результата ответа ───────────────────────────────
         if (vm.showAnswerResult) {
             AlertDialog(
                 onDismissRequest = { },
@@ -409,14 +404,14 @@ fun GameScreen(
                         if (vm.lastAnswerCorrect) "✅ Верно!" else "❌ Ошибка",
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Serif,
-                        color = DarkBrown
+                        color = TextDark
                     )
                 },
                 text = {
                     Text(
                         vm.answerMessage,
                         fontFamily = FontFamily.Serif,
-                        color = DarkBrown,
+                        color = TextDark,
                         fontSize = 16.sp
                     )
                 },
@@ -425,7 +420,7 @@ fun GameScreen(
                         Text("OK", fontWeight = FontWeight.Bold)
                     }
                 },
-                containerColor = Paper
+                containerColor = CardBg
             )
         }
     }

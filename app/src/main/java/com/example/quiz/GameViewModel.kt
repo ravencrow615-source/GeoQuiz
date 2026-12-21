@@ -34,6 +34,8 @@ class GameViewModel : ViewModel() {
         private set
     var winner by mutableStateOf<PlayerState?>(null)
         private set
+    var winnerPhrase by mutableStateOf("")
+        private set
     var hiddenOptions by mutableStateOf<List<Int>>(emptyList())
         private set
 
@@ -61,13 +63,23 @@ class GameViewModel : ViewModel() {
         "Ты серьёзно?"
     )
 
-    fun startGame(playerCount: Int) {
+    private val winnerPhrases = listOf(
+        "Да ты читер!",
+        "Идеально! Или просто случайность?",
+        "Только давай в следующий раз не гуглить",
+        "Молодец, 4. Потому что на 5 даже я не знаю",
+        "Мне страшно за будущее географии",
+        "Но Боромир сделал бы это быстрее",
+        "Сомнительно, но окей"
+    )
+
+    fun startGame(playerNames: List<String>) {
         players.clear()
         val colors = listOf(
             0xFF4CAF50, 0xFFF44336, 0xFF2196F3, 0xFFFFC107
         ).shuffled()
-        for (i in 1..playerCount) {
-            players.add(PlayerState("Игрок $i", colors[i - 1]))
+        playerNames.forEachIndexed { i, name ->
+            players.add(PlayerState(name, colors[i]))
         }
         currentPlayerIndex = 0
         dice = null
@@ -76,6 +88,7 @@ class GameViewModel : ViewModel() {
         showQuestion = false
         finished = false
         winner = null
+        winnerPhrase = ""
         timerLeft = 15
         hiddenOptions = emptyList()
         showRollResult = false
@@ -97,6 +110,7 @@ class GameViewModel : ViewModel() {
             player.position = totalCells - 1
             finished = true
             winner = player
+            winnerPhrase = winnerPhrases.random()
             return
         }
 
@@ -156,13 +170,9 @@ class GameViewModel : ViewModel() {
         showAnswerResult = true
     }
 
-    fun resetTimer() {
-        timerLeft = 15
-    }
+    fun resetTimer() { timerLeft = 15 }
 
-    fun tickTimer() {
-        if (timerLeft > 0) timerLeft -= 1
-    }
+    fun tickTimer() { if (timerLeft > 0) timerLeft -= 1 }
 
     private fun nextTurn() {
         showQuestion = false
@@ -190,11 +200,7 @@ class GameViewModel : ViewModel() {
         } else null
     }
 
-    fun clearSkipMessage() {
-        skipMessage = null
-    }
+    fun clearSkipMessage() { skipMessage = null }
 
-    fun restart() {
-        startGame(players.size)
-    }
+    fun restart() { startGame(players.map { it.name }) }
 }

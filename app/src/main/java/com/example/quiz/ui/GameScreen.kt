@@ -25,6 +25,7 @@ private val DarkBrown = Color(0xFF3E2723)
 private val Terracotta = Color(0xFFC97B4A)
 private val TerracottaDark = Color(0xFFA85E33)
 private val Cream = Color(0xFFFFF8E7)
+private val CorrectColor = Color(0xFF4CAF50)
 private val WrongColor = Color(0xFFE53935)
 
 @Composable
@@ -40,7 +41,8 @@ fun GameScreen(
     val player = vm.players.getOrNull(vm.currentPlayerIndex)
     val q = vm.currentQuestion
 
-    if (vm.showQuestion) {
+    // Таймер
+    if (vm.showQuestion && !vm.showAnswerResult) {
         LaunchedEffect(vm.currentQuestion) {
             vm.resetTimer()
             while (vm.timerLeft > 0) {
@@ -51,141 +53,210 @@ fun GameScreen(
         }
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(SandBg)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        if (player != null) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "Ходит: ${player.name}",
-                    color = DarkBrown,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    fontFamily = FontFamily.Serif
-                )
-                Row {
-                    Text("💡", fontSize = 18.sp)
-                    Text(" ${player.hints}", color = DarkBrown, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-
-        Spacer(Modifier.height(8.dp))
-
-        if (vm.showQuestion && q != null) {
-            Text(
-                "Клетка ${vm.currentCell}: ${q.country}",
-                color = Terracotta,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Black,
-                fontFamily = FontFamily.Serif
-            )
-            Text(
-                "Вопрос: ${q.text}",
-                color = DarkBrown,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Serif
-            )
-            Text(
-                "⏱ ${vm.timerLeft} сек",
-                color = if (vm.timerLeft <= 3) WrongColor else DarkBrown,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            q.options.forEachIndexed { i, option ->
-                if (!vm.hiddenOptions.contains(i)) {
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(54.dp)
-                            .clickable { vm.answer(i) },
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(2.dp, DarkBrown),
-                        colors = CardDefaults.cardColors(containerColor = Paper)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 16.dp),
-                            contentAlignment = Alignment.CenterStart
-                        ) {
-                            Text(
-                                option,
-                                color = DarkBrown,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp
-                            )
-                        }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (player != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Ходит: ${player.name}",
+                        color = DarkBrown,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp,
+                        fontFamily = FontFamily.Serif
+                    )
+                    Row {
+                        Text("💡", fontSize = 18.sp)
+                        Text(" ${player.hints}", color = DarkBrown, fontWeight = FontWeight.Bold)
                     }
                 }
             }
 
-            if (player != null && player.hints > 0) {
-                OutlinedButton(
-                    onClick = { vm.useHint() },
-                    modifier = Modifier.fillMaxWidth()
+            Spacer(Modifier.height(8.dp))
+
+            if (vm.showQuestion && q != null) {
+                Text(
+                    "Клетка ${vm.currentCell}: ${q.country}",
+                    color = Terracotta,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Black,
+                    fontFamily = FontFamily.Serif
+                )
+                Text(
+                    "Вопрос: ${q.text}",
+                    color = DarkBrown,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Serif
+                )
+                Text(
+                    "⏱ ${vm.timerLeft} сек",
+                    color = if (vm.timerLeft <= 3) WrongColor else DarkBrown,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                q.options.forEachIndexed { i, option ->
+                    if (!vm.hiddenOptions.contains(i)) {
+                        val isSelected = vm.lastAnswerIndex == i
+                        val bgColor = when {
+                            isSelected && vm.lastAnswerCorrect -> CorrectColor
+                            isSelected && !vm.lastAnswerCorrect -> WrongColor
+                            else -> Paper
+                        }
+                        val textColor = if (isSelected) Color.White else DarkBrown
+
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp)
+                                .clickable(enabled = !vm.showAnswerResult) { vm.answer(i) },
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(2.dp, DarkBrown),
+                            colors = CardDefaults.cardColors(containerColor = bgColor)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp),
+                                contentAlignment = Alignment.CenterStart
+                            ) {
+                                Text(
+                                    option,
+                                    color = textColor,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 16.sp
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (player != null && player.hints > 0 && !vm.showAnswerResult) {
+                    OutlinedButton(
+                        onClick = { vm.useHint() },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("💡 50/50")
+                    }
+                }
+
+            } else if (vm.finished && vm.winner != null) {
+                Text(
+                    "🏆 Победил ${vm.winner!!.name}!",
+                    color = Terracotta,
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Black,
+                    fontFamily = FontFamily.Serif,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(24.dp))
+                Button(
+                    onClick = onExitToMenu,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(58.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Terracotta)
                 ) {
-                    Text("💡 50/50")
+                    Text("В меню", color = Cream, fontWeight = FontWeight.Bold)
+                }
+
+            } else {
+                Text(
+                    "🎲 Брось кубик!",
+                    color = DarkBrown,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Serif,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
+                Spacer(Modifier.height(16.dp))
+                Button(
+                    onClick = { vm.rollDice() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(64.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Terracotta),
+                    border = BorderStroke(2.dp, TerracottaDark)
+                ) {
+                    Text(
+                        "🎲 Бросить кубик",
+                        color = Cream,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Black
+                    )
                 }
             }
+        }
 
-        } else if (vm.finished && vm.winner != null) {
-            Text(
-                "🏆 Победил ${vm.winner!!.name}!",
-                color = Terracotta,
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Black,
-                fontFamily = FontFamily.Serif,
-                textAlign = TextAlign.Center
+        // Окно результата броска
+        if (vm.showRollResult && q != null) {
+            AlertDialog(
+                onDismissRequest = { },
+                title = {
+                    Text(
+                        "🎲 Выпало ${vm.dice}",
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Serif,
+                        color = DarkBrown
+                    )
+                },
+                text = {
+                    Text(
+                        "Клетка ${vm.currentCell}: ${q.country}",
+                        fontFamily = FontFamily.Serif,
+                        color = DarkBrown
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { vm.confirmRollResult() }) {
+                        Text("OK", fontWeight = FontWeight.Bold)
+                    }
+                },
+                containerColor = Paper
             )
-            Spacer(Modifier.height(24.dp))
-            Button(
-                onClick = onExitToMenu,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(58.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Terracotta)
-            ) {
-                Text("В меню", color = Cream, fontWeight = FontWeight.Bold)
-            }
+        }
 
-        } else {
-            Text(
-                "🎲 Брось кубик!",
-                color = DarkBrown,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Serif,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
+        // Окно результата ответа
+        if (vm.showAnswerResult) {
+            AlertDialog(
+                onDismissRequest = { },
+                title = {
+                    Text(
+                        if (vm.lastAnswerCorrect) "✅ Верно!" else "❌ Ошибка",
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Serif,
+                        color = DarkBrown
+                    )
+                },
+                text = {
+                    Text(
+                        vm.answerMessage,
+                        fontFamily = FontFamily.Serif,
+                        color = DarkBrown
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { vm.confirmAnswerResult() }) {
+                        Text("OK", fontWeight = FontWeight.Bold)
+                    }
+                },
+                containerColor = Paper
             )
-            Spacer(Modifier.height(16.dp))
-            Button(
-                onClick = { vm.rollDice() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(64.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Terracotta),
-                border = BorderStroke(2.dp, TerracottaDark)
-            ) {
-                Text(
-                    "🎲 Бросить кубик",
-                    color = Cream,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Black
-                )
-            }
         }
     }
 }

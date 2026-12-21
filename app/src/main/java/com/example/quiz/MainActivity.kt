@@ -15,16 +15,17 @@ import com.example.quiz.ui.HowToPlayScreen
 import com.example.quiz.ui.MenuScreen
 import com.example.quiz.ui.PlayersScreen
 
-private val SandColorScheme = lightColorScheme(
-    primary = Color(0xFF5D4037),
-    onPrimary = Color(0xFFFFFFFF),
-    secondary = Color(0xFF8D6E63),
-    background = Color(0xFFF4E9D0),
-    onBackground = Color(0xFF1E1E1E),
-    surface = Color(0xFFFAF3E3),
-    onSurface = Color(0xFF1E1E1E),
-    surfaceVariant = Color(0xFFEFE0C4),
-    onSurfaceVariant = Color(0xFF1E1E1E)
+private val SeaColorScheme = lightColorScheme(
+    primary = Color(0xFFF29F05),
+    onPrimary = Color(0xFF1B3A4B),
+    secondary = Color(0xFF1E88E5),
+    onSecondary = Color(0xFFFFFFFF),
+    background = Color(0xFFE8F4F8),
+    onBackground = Color(0xFF1B3A4B),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF1B3A4B),
+    surfaceVariant = Color(0xFFD6EAF2),
+    onSurfaceVariant = Color(0xFF1B3A4B)
 )
 
 enum class Screen { MENU, HOW_TO_PLAY, PLAYERS, GAME }
@@ -33,7 +34,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme(colorScheme = SandColorScheme) {
+            MaterialTheme(colorScheme = SeaColorScheme) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background

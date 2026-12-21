@@ -36,8 +36,27 @@ class GameViewModel : ViewModel() {
     var hiddenOptions by mutableStateOf<List<Int>>(emptyList())
         private set
 
+    // Новые состояния для окон
+    var showRollResult by mutableStateOf(false)
+        private set
+    var showAnswerResult by mutableStateOf(false)
+        private set
+    var lastAnswerCorrect by mutableStateOf(false)
+        private set
+    var lastAnswerIndex by mutableStateOf<Int?>(null)
+        private set
+    var answerMessage by mutableStateOf("")
+        private set
+
     val totalCells: Int
         get() = geographyQuestions.size
+
+    private val wrongMessages = listOf(
+        "Садись! 2!",
+        "В принципе ничего удивительного.",
+        "9 классов коридорного образования дают о себе знать.",
+        "Ты серьёзно?"
+    )
 
     fun startGame(playerCount: Int) {
         players.clear()
@@ -56,6 +75,11 @@ class GameViewModel : ViewModel() {
         winner = null
         timerLeft = 10
         hiddenOptions = emptyList()
+        showRollResult = false
+        showAnswerResult = false
+        lastAnswerCorrect = false
+        lastAnswerIndex = null
+        answerMessage = ""
     }
 
     fun rollDice() {
@@ -75,6 +99,11 @@ class GameViewModel : ViewModel() {
         player.position = newPos
         currentCell = newPos + 1
         currentQuestion = geographyQuestions[newPos]
+        showRollResult = true
+    }
+
+    fun confirmRollResult() {
+        showRollResult = false
         showQuestion = true
         timerLeft = 10
         hiddenOptions = emptyList()
@@ -93,26 +122,38 @@ class GameViewModel : ViewModel() {
 
     fun answer(index: Int) {
         val q = currentQuestion ?: return
-        val correct = index == q.correctIndex
-        val player = players[currentPlayerIndex]
+        if (showAnswerResult) return
+        lastAnswerCorrect = index == q.correctIndex
+        lastAnswerIndex = index
+        answerMessage = if (lastAnswerCorrect) "Молодец! Это правильный ответ!" else wrongMessages.random()
+        showAnswerResult = true
+    }
 
-        if (correct) {
-            if (q.bonus == Bonus.PLUS_HINT) player.hints += 1
-        } else {
-            if (q.bonus == Bonus.MINUS_HINT && player.hints > 0) player.hints -= 1
-        }
-
+    fun confirmAnswerResult() {
+        showAnswerResult = false
+        lastAnswerIndex = null
         nextTurn()
     }
 
-    fun timeout() = nextTurn()
+    fun timeout() {
+        if (showAnswerResult) return
+        lastAnswerCorrect = false
+        lastAnswerIndex = null
+        answerMessage = wrongMessages.random()
+        showAnswerResult = true
+    }
 
-    fun resetTimer() { timerLeft = 10 }
+    fun resetTimer() {
+        timerLeft = 10
+    }
 
-    fun tickTimer() { if (timerLeft > 0) timerLeft -= 1 }
+    fun tickTimer() {
+        if (timerLeft > 0) timerLeft -= 1
+    }
 
     private fun nextTurn() {
         showQuestion = false
+        showRollResult = false
         currentQuestion = null
         dice = null
         hiddenOptions = emptyList()

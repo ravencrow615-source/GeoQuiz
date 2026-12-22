@@ -17,7 +17,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
@@ -50,8 +52,11 @@ fun GameScreen(
     onExitToMenu: () -> Unit
 ) {
     val vm: GameViewModel = viewModel()
+
     LaunchedEffect(playerNames) {
-        if (vm.players.isEmpty() && playerNames.isNotEmpty()) vm.startGame(playerNames)
+        if (playerNames.isNotEmpty()) {
+            vm.startGame(playerNames)
+        }
     }
 
     val player = vm.players.getOrNull(vm.currentPlayerIndex)
@@ -113,33 +118,6 @@ fun GameScreen(
                                 enabled = vm.showQuestion && !vm.showAnswerResult && vm.hiddenOptions.isEmpty(),
                                 onClick = { vm.useHint() }
                             )
-                        }
-                    }
-                }
-
-                val skip = vm.skipMessage
-                if (skip != null) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = AccentGold)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                skip,
-                                color = TextDark,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp,
-                                fontFamily = FontFamily.SansSerif,
-                                modifier = Modifier.weight(1f)
-                            )
-                            TextButton(onClick = { vm.clearSkipMessage() }) {
-                                Text("OK", color = TextDark, fontWeight = FontWeight.Bold)
-                            }
                         }
                     }
                 }
@@ -453,14 +431,9 @@ fun GameScreen(
                     ) {
                         Text("🏆", fontSize = 72.sp)
                         Spacer(Modifier.height(12.dp))
-                        Text(
-                            "У нас есть победитель!",
-                            color = AccentGold,
-                            fontSize = 28.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Serif,
-                            textAlign = TextAlign.Center
-                        )
+
+                        PulsingWinnerTitle()
+
                         Spacer(Modifier.height(8.dp))
                         Text(
                             vm.winner!!.name,
@@ -482,7 +455,7 @@ fun GameScreen(
                         Spacer(Modifier.height(40.dp))
                         Button(
                             onClick = {
-                                vm.restart()
+                                vm.resetAll()
                                 onExitToMenu()
                             },
                             modifier = Modifier
@@ -586,6 +559,41 @@ fun GameScreen(
                 }
             }
         }
+
+        // ── Плашка пропуска хода внизу ─────────────────────────
+        val skip = vm.skipMessage
+        if (skip != null && !vm.showIntro && !vm.finished) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = AccentGold)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            skip,
+                            color = TextDark,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp,
+                            fontFamily = FontFamily.SansSerif,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = { vm.clearSkipMessage() }) {
+                            Text("OK", color = TextDark, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -608,23 +616,71 @@ private fun HintButton(
 
     Box(
         modifier = Modifier
-            .size(48.dp)
+            .size(50.dp)
             .scale(if (enabled) scale else 1f)
             .background(if (enabled) AccentGold else AccentGold.copy(alpha = 0.4f), CircleShape)
             .border(2.dp, TextDark, CircleShape)
             .clickable(enabled = enabled) { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
             Text("💡", fontSize = 18.sp)
-            Spacer(Modifier.width(2.dp))
             Text(
                 "$hints",
                 color = TextDark,
-                fontWeight = FontWeight.Black,
-                fontSize = 14.sp,
-                fontFamily = FontFamily.Monospace
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 18.sp,
+                fontFamily = FontFamily.SansSerif
             )
         }
     }
+}
+
+@Composable
+private fun PulsingWinnerTitle() {
+    val infinite = rememberInfiniteTransition(label = "winnerTitle")
+    val scale by infinite.animateFloat(
+        initialValue = 0.95f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(
+            animation = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessVeryLow
+            ),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "winnerScale"
+    )
+    val alpha by infinite.animateFloat(
+        initialValue = 0.75f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "winnerAlpha"
+    )
+
+    Text(
+        "У нас есть победитель!",
+        color = AccentGold.copy(alpha = alpha),
+        fontSize = 28.sp,
+        fontWeight = FontWeight.Black,
+        fontFamily = FontFamily.Serif,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .shadow(
+                elevation = 12.dp,
+                shape = RoundedCornerShape(8.dp),
+                ambientColor = AccentGold,
+                spotColor = AccentGold
+            )
+    )
 }

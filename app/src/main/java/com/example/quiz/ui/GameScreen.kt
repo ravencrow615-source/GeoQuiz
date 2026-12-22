@@ -5,6 +5,7 @@ import androidx.compose.animation.core.*
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,6 +35,8 @@ import com.example.quiz.GameViewModel
 import com.example.quiz.R
 import com.example.quiz.geographyQuestions
 import kotlinx.coroutines.delay
+import kotlin.math.cos
+import kotlin.math.sin
 
 private val SeaBg = Color(0xFFE8F4F8)
 private val CardBg = Color(0xFFFFFFFF)
@@ -44,6 +47,7 @@ private val AccentBlue = Color(0xFF1E88E5)
 private val LightBlue = Color(0xFFD6EAF2)
 private val CorrectColor = Color(0xFF4CAF50)
 private val WrongColor = Color(0xFFE53935)
+private val HintGrey = Color(0xFF607D8B)
 
 @Composable
 fun GameScreen(
@@ -559,7 +563,7 @@ fun GameScreen(
             }
         }
 
-        // ── Плашка пропуска хода (красная, внизу, без кнопки OK) ──
+        // ── Плашка пропуска хода (красная, внизу, по центру, без кнопки) ──
         val skip = vm.skipMessage
         if (skip != null && !vm.showIntro && !vm.finished) {
             Box(
@@ -607,7 +611,7 @@ private fun HintButton(
     val infinite = rememberInfiniteTransition(label = "hintPulse")
     val scale by infinite.animateFloat(
         initialValue = 1f,
-        targetValue = 1.12f,
+        targetValue = 1.1f,
         animationSpec = infiniteRepeatable(
             animation = tween(durationMillis = 700, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
@@ -617,25 +621,72 @@ private fun HintButton(
 
     Box(
         modifier = Modifier
-            .size(50.dp)
-            .scale(if (enabled) scale else 1f)
-            .background(if (enabled) AccentGold else AccentGold.copy(alpha = 0.4f), CircleShape)
-            .border(2.dp, TextDark, CircleShape)
-            .clickable(enabled = enabled) { onClick() },
+            .size(80.dp)
+            .scale(if (enabled) scale else 1f),
         contentAlignment = Alignment.Center
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        // Круглая кнопка с серым фоном
+        Box(
+            modifier = Modifier
+                .size(58.dp)
+                .background(if (enabled) HintGrey else HintGrey.copy(alpha = 0.4f), CircleShape)
+                .border(2.dp, TextDark, CircleShape)
+                .clickable(enabled = enabled) { onClick() },
+            contentAlignment = Alignment.Center
         ) {
-            Text("💡", fontSize = 18.sp)
-            Text(
-                "$hints",
-                color = TextDark,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 18.sp,
-                fontFamily = FontFamily.SansSerif
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text("💡", fontSize = 18.sp)
+                Text(
+                    "$hints",
+                    color = Color.White,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 18.sp,
+                    fontFamily = FontFamily.SansSerif
+                )
+            }
+        }
+
+        // Надпись «ПОДСКАЗКА» по нижней дуге
+        Canvas(
+            modifier = Modifier
+                .size(80.dp)
+                .offset(y = 12.dp)
+        ) {
+            val text = "ПОДСКАЗКА"
+            val radius = size.width * 0.44f
+            val centerX = size.width / 2f
+            val centerY = size.height / 2f
+
+            val totalAngle = 140f
+            val startAngle = 90f - totalAngle / 2f
+            val step = totalAngle / (text.length - 1).coerceAtLeast(1)
+
+            val paint = android.graphics.Paint().apply {
+                color = android.graphics.Color.parseColor("#1B3A4B")
+                textSize = 26f
+                isAntiAlias = true
+                typeface = android.graphics.Typeface.create(
+                    android.graphics.Typeface.SERIF,
+                    android.graphics.Typeface.BOLD
+                )
+                textAlign = android.graphics.Paint.Align.CENTER
+            }
+
+            text.forEachIndexed { index, ch ->
+                val angleDeg = startAngle + step * index
+                val angleRad = Math.toRadians(angleDeg.toDouble())
+                val x = centerX + cos(angleRad).toFloat() * radius
+                val y = centerY + sin(angleRad).toFloat() * radius
+
+                drawContext.canvas.save()
+                drawContext.canvas.translate(x, y)
+                drawContext.canvas.rotate(angleDeg.toFloat() + 90f)
+                drawContext.canvas.nativeCanvas.drawText(ch.toString(), 0f, 0f, paint)
+                drawContext.canvas.restore()
+            }
         }
     }
 }

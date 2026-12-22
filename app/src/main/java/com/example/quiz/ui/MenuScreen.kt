@@ -1,14 +1,9 @@
 package com.example.quiz.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -29,6 +24,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.quiz.R
+import kotlinx.coroutines.delay
+import kotlin.random.Random
 
 private val SeaBg = Color(0xFFE8F4F8)
 private val CardBg = Color(0xFFFFFFFF)
@@ -45,17 +42,6 @@ fun MenuScreen(
 ) {
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
-
-    val infinite = rememberInfiniteTransition(label = "buttonTextPulse")
-    val textScale by infinite.animateFloat(
-        initialValue = 0.78f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 800, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "textScale"
-    )
 
     Column(
         modifier = Modifier
@@ -94,7 +80,7 @@ fun MenuScreen(
                     )
                 )
             ) {
-                GameButton("НАЧАТЬ ПУТЕШЕСТВИЕ", onStart, TextDark, AccentGold, textScale)
+                GameButton("НАЧАТЬ ПУТЕШЕСТВИЕ", onStart, TextDark, AccentGold)
             }
 
             AnimatedVisibility(
@@ -107,7 +93,7 @@ fun MenuScreen(
                     )
                 )
             ) {
-                GameButton("КАК ИГРАТЬ?", onHowToPlay, AccentGold, AccentGoldDark, textScale)
+                GameButton("КАК ИГРАТЬ?", onHowToPlay, AccentGold, AccentGoldDark)
             }
 
             AnimatedVisibility(
@@ -120,7 +106,7 @@ fun MenuScreen(
                     )
                 )
             ) {
-                GameButton("ВЫХОД", onExit, AccentBlue, AccentBlue, textScale)
+                GameButton("ВЫХОД", onExit, AccentBlue, AccentBlue)
             }
         }
 
@@ -144,9 +130,32 @@ private fun GameButton(
     text: String,
     onClick: () -> Unit,
     color: Color,
-    borderColor: Color,
-    textScale: Float
+    borderColor: Color
 ) {
+    val rotation = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        delay(600) // ждём, пока выедут кнопки
+        val start = System.currentTimeMillis()
+        while (System.currentTimeMillis() - start < 2000) {
+            rotation.animateTo(
+                targetValue = Random.nextFloat() * 14f - 7f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioHighBouncy,
+                    stiffness = Spring.StiffnessMedium
+                )
+            )
+            delay(100)
+        }
+        rotation.animateTo(
+            targetValue = 0f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessLow
+            )
+        )
+    }
+
     Button(
         onClick = onClick,
         modifier = Modifier
@@ -170,8 +179,7 @@ private fun GameButton(
             maxLines = 1,
             softWrap = false,
             modifier = Modifier.graphicsLayer {
-                scaleX = textScale
-                scaleY = textScale
+                rotationZ = rotation.value
             }
         )
     }

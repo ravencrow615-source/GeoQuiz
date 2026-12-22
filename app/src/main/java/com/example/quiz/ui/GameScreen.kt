@@ -1,5 +1,10 @@
 package com.example.quiz.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -434,6 +439,86 @@ fun GameScreen(
                 },
                 containerColor = CardBg
             )
+        }
+
+        // ── Приветственное окно с пружинным эффектом ─────────────
+        if (vm.showIntro) {
+            var introVisible by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) { introVisible = true }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.75f)),
+                contentAlignment = Alignment.Center
+            ) {
+                AnimatedVisibility(
+                    visible = introVisible,
+                    enter = scaleIn(
+                        initialScale = 0.3f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessLow
+                        )
+                    ) + fadeIn(
+                        animationSpec = spring(stiffness = Spring.StiffnessLow)
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            "Кругосветка начинается!",
+                            color = AccentGold,
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.Black,
+                            fontFamily = FontFamily.Serif,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 36.sp
+                        )
+                        Spacer(Modifier.height(24.dp))
+                        Text(
+                            "Вы стоите на пороге большого путешествия!",
+                            color = CardBg,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Serif,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            "Впереди вас ждут 195 стран и серьёзные испытания, а ваша цель — обогнуть весь земной шар.",
+                            color = CardBg.copy(alpha = 0.9f),
+                            fontSize = 16.sp,
+                            fontFamily = FontFamily.Serif,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 22.sp
+                        )
+                        Spacer(Modifier.height(32.dp))
+                        Button(
+                            onClick = { vm.dismissIntro() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(58.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AccentGold,
+                                contentColor = TextDark
+                            )
+                        ) {
+                            Text(
+                                "В путь!",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.SansSerif
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

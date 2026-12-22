@@ -1,40 +1,34 @@
 package com.example.quiz.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.*
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.scaleIn
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.quiz.GameViewModel
 import com.example.quiz.R
-import com.example.quiz.geographyQuestions
-import kotlinx.coroutines.delay
 
 private val SeaBg = Color(0xFFE8F4F8)
 private val CardBg = Color(0xFFFFFFFF)
@@ -42,641 +36,143 @@ private val TextDark = Color(0xFF1B3A4B)
 private val AccentGold = Color(0xFFF29F05)
 private val AccentGoldDark = Color(0xFFC87F00)
 private val AccentBlue = Color(0xFF1E88E5)
-private val LightBlue = Color(0xFFD6EAF2)
-private val CorrectColor = Color(0xFF4CAF50)
-private val WrongColor = Color(0xFFE53935)
 
 @Composable
-fun GameScreen(
-    playerNames: List<String>,
-    onExitToMenu: () -> Unit
+fun MenuScreen(
+    onStart: () -> Unit,
+    onHowToPlay: () -> Unit,
+    onExit: () -> Unit
 ) {
-    val vm: GameViewModel = viewModel()
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { visible = true }
 
-    LaunchedEffect(playerNames) {
-        if (playerNames.isNotEmpty()) {
-            vm.startGame(playerNames)
+    val infinite = rememberInfiniteTransition(label = "buttonTextPulse")
+    val textScale by infinite.animateFloat(
+        initialValue = 0.78f,
+        targetValue = 1.0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 800, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "textScale"
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(SeaBg)
+            .padding(horizontal = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(Modifier.height(24.dp))
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.logo),
+                contentDescription = "Логотип",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize()
+            )
         }
-    }
 
-    val player = vm.players.getOrNull(vm.currentPlayerIndex)
-    val q = vm.currentQuestion
-
-    if (vm.showQuestion && !vm.showAnswerResult) {
-        LaunchedEffect(vm.currentQuestion) {
-            vm.resetTimer()
-            while (vm.timerLeft > 0) {
-                delay(1000)
-                vm.tickTimer()
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            AnimatedVisibility(
+                visible = visible,
+                enter = slideInHorizontally(
+                    initialOffsetX = { -it - 200 },
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessLow
+                    )
+                )
+            ) {
+                GameButton("НАЧАТЬ ПУТЕШЕСТВИЕ", onStart, TextDark, AccentGold, textScale)
             }
-            if (vm.timerLeft == 0) vm.timeout()
-        }
-    }
 
-    Box(modifier = Modifier.fillMaxSize().background(SeaBg)) {
-        Image(
-            painter = painterResource(id = R.drawable.map_bg),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            alpha = 0.15f,
-            modifier = Modifier.fillMaxSize()
+            AnimatedVisibility(
+                visible = visible,
+                enter = slideInHorizontally(
+                    initialOffsetX = { it + 200 },
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessLow
+                    )
+                )
+            ) {
+                GameButton("КАК ИГРАТЬ?", onHowToPlay, AccentGold, AccentGoldDark, textScale)
+            }
+
+            AnimatedVisibility(
+                visible = visible,
+                enter = slideInHorizontally(
+                    initialOffsetX = { -it - 200 },
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessLow
+                    )
+                )
+            ) {
+                GameButton("ВЫХОД", onExit, AccentBlue, AccentBlue, textScale)
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+
+        Text(
+            "v. 1.18\nravencrow615@gmail.com",
+            color = TextDark.copy(alpha = 0.5f),
+            fontSize = 12.sp,
+            textAlign = TextAlign.Center,
+            lineHeight = 16.sp,
+            modifier = Modifier.fillMaxWidth()
         )
 
-        if (!vm.showIntro && !vm.finished) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                if (player != null) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .background(Color(player.color), CircleShape)
-                                    .border(2.dp, TextDark, CircleShape)
-                            )
-                            Spacer(Modifier.width(10.dp))
-                            Text(
-                                "Ходит: ${player.name}",
-                                color = TextDark,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp,
-                                fontFamily = FontFamily.SansSerif
-                            )
-                        }
-
-                        if (player.hints > 0) {
-                            HintButton(
-                                hints = player.hints,
-                                enabled = vm.showQuestion && !vm.showAnswerResult && vm.hiddenOptions.isEmpty(),
-                                onClick = { vm.useHint() }
-                            )
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(8.dp))
-
-                if (vm.showQuestion && q != null) {
-                    Text(
-                        "Клетка ${vm.currentCell}: ${q.country}",
-                        color = AccentGold,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.Serif,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Text(
-                        q.text,
-                        color = TextDark,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Serif,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            "${vm.timerLeft} сек",
-                            color = if (vm.timerLeft <= 3) WrongColor else TextDark,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        LinearProgressIndicator(
-                            progress = { vm.timerLeft / 15f },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(8.dp),
-                            color = if (vm.timerLeft <= 3) WrongColor else AccentBlue,
-                            trackColor = LightBlue
-                        )
-                    }
-
-                    Spacer(Modifier.height(8.dp))
-
-                    val letters = listOf("A", "B", "C", "D")
-                    q.options.forEachIndexed { i, option ->
-                        if (!vm.hiddenOptions.contains(i)) {
-                            val isSelected = vm.lastAnswerIndex == i
-                            val bgColor = when {
-                                isSelected && vm.lastAnswerCorrect -> CorrectColor
-                                isSelected && !vm.lastAnswerCorrect -> WrongColor
-                                else -> CardBg
-                            }
-                            val textColor = if (isSelected) Color.White else TextDark
-
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(58.dp)
-                                    .clickable(enabled = !vm.showAnswerResult) { vm.answer(i) },
-                                shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(2.dp, TextDark),
-                                colors = CardDefaults.cardColors(containerColor = bgColor)
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(horizontal = 14.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(34.dp)
-                                            .background(
-                                                if (isSelected) Color.White.copy(alpha = 0.25f)
-                                                else LightBlue,
-                                                CircleShape
-                                            ),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            letters[i],
-                                            color = textColor,
-                                            fontWeight = FontWeight.Black,
-                                            fontSize = 16.sp,
-                                            fontFamily = FontFamily.SansSerif
-                                        )
-                                    }
-                                    Spacer(Modifier.width(12.dp))
-                                    Text(
-                                        option,
-                                        color = textColor,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 17.sp,
-                                        fontFamily = FontFamily.SansSerif
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                } else {
-                    Spacer(Modifier.weight(1f))
-
-                    Button(
-                        onClick = { vm.rollDice() },
-                        modifier = Modifier
-                            .width(260.dp)
-                            .height(64.dp)
-                            .align(Alignment.CenterHorizontally),
-                        shape = RoundedCornerShape(4.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = TextDark,
-                            contentColor = AccentGold
-                        ),
-                        border = BorderStroke(3.dp, AccentGold),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
-                    ) {
-                        Text(
-                            "🎲 Бросить кубик",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.SansSerif
-                        )
-                    }
-
-                    Spacer(Modifier.weight(1f))
-                }
-            }
-
-            if (vm.showRollResult && q != null) {
-                var spinning by remember { mutableStateOf(true) }
-                var spinCountry by remember { mutableStateOf(geographyQuestions.first().country) }
-
-                LaunchedEffect(vm.showRollResult) {
-                    if (vm.showRollResult) {
-                        spinning = true
-                        val startTime = System.currentTimeMillis()
-                        val duration = 2000L
-                        while (System.currentTimeMillis() - startTime < duration) {
-                            spinCountry = geographyQuestions.random().country
-                            delay(60)
-                        }
-                        spinning = false
-                    }
-                }
-
-                Dialog(
-                    onDismissRequest = { },
-                    properties = DialogProperties(
-                        dismissOnBackPress = false,
-                        dismissOnClickOutside = false
-                    )
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = CardBg,
-                        border = BorderStroke(3.dp, TextDark),
-                        shadowElevation = 12.dp
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(24.dp)
-                        ) {
-                            Text(
-                                "🎲 На кубике выпало ${vm.dice}",
-                                fontWeight = FontWeight.Black,
-                                fontFamily = FontFamily.Serif,
-                                color = TextDark,
-                                fontSize = 24.sp
-                            )
-                            Spacer(Modifier.height(16.dp))
-                            Text(
-                                if (spinning) "Клетка ${vm.currentCell}: $spinCountry"
-                                else "Клетка ${vm.currentCell}: ${q.country}",
-                                fontFamily = FontFamily.Serif,
-                                color = TextDark,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 20.sp
-                            )
-                            Spacer(Modifier.height(12.dp))
-                            if (!spinning) {
-                                Text(
-                                    "Внимание! Вопрос!",
-                                    fontFamily = FontFamily.Serif,
-                                    color = AccentGold,
-                                    fontWeight = FontWeight.Black,
-                                    fontSize = 20.sp
-                                )
-                            }
-                            Spacer(Modifier.height(24.dp))
-                            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                                Button(
-                                    onClick = { vm.confirmRollResult() },
-                                    enabled = !spinning,
-                                    shape = RoundedCornerShape(4.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = TextDark,
-                                        contentColor = AccentGold
-                                    ),
-                                    border = BorderStroke(2.dp, AccentGold),
-                                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-                                ) {
-                                    Text(
-                                        "OK",
-                                        fontWeight = FontWeight.Black,
-                                        fontFamily = FontFamily.SansSerif,
-                                        fontSize = 16.sp
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (vm.showAnswerResult) {
-                Dialog(
-                    onDismissRequest = { },
-                    properties = DialogProperties(
-                        dismissOnBackPress = false,
-                        dismissOnClickOutside = false
-                    )
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = CardBg,
-                        border = BorderStroke(3.dp, TextDark),
-                        shadowElevation = 12.dp
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(24.dp)
-                        ) {
-                            Text(
-                                if (vm.lastAnswerCorrect) "✅" else "❌",
-                                fontSize = 48.sp
-                            )
-                            Spacer(Modifier.height(12.dp))
-                            Text(
-                                vm.answerMessage,
-                                fontFamily = FontFamily.Serif,
-                                color = TextDark,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 22.sp,
-                                lineHeight = 28.sp
-                            )
-                            Spacer(Modifier.height(24.dp))
-                            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                                Button(
-                                    onClick = { vm.confirmAnswerResult() },
-                                    shape = RoundedCornerShape(4.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = TextDark,
-                                        contentColor = AccentGold
-                                    ),
-                                    border = BorderStroke(2.dp, AccentGold),
-                                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-                                ) {
-                                    Text(
-                                        "OK",
-                                        fontWeight = FontWeight.Black,
-                                        fontFamily = FontFamily.SansSerif,
-                                        fontSize = 16.sp
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        if (vm.finished && vm.winner != null) {
-            var winVisible by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) { winVisible = true }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.6f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Fireworks()
-
-                AnimatedVisibility(
-                    visible = winVisible,
-                    enter = scaleIn(
-                        initialScale = 0.3f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessLow
-                        )
-                    ) + fadeIn(
-                        animationSpec = spring(stiffness = Spring.StiffnessLow)
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text("🏆", fontSize = 72.sp)
-                        Spacer(Modifier.height(12.dp))
-
-                        PulsingWinnerTitle()
-
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            vm.winner!!.name,
-                            color = CardBg,
-                            fontSize = 32.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(Modifier.height(24.dp))
-                        Text(
-                            vm.winnerPhrase,
-                            color = CardBg.copy(alpha = 0.9f),
-                            fontSize = 18.sp,
-                            fontStyle = FontStyle.Italic,
-                            textAlign = TextAlign.Center,
-                            fontFamily = FontFamily.Cursive
-                        )
-                        Spacer(Modifier.height(40.dp))
-                        Button(
-                            onClick = {
-                                vm.resetAll()
-                                onExitToMenu()
-                            },
-                            modifier = Modifier
-                                .width(260.dp)
-                                .height(64.dp),
-                            shape = RoundedCornerShape(4.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = TextDark,
-                                contentColor = AccentGold
-                            ),
-                            border = BorderStroke(3.dp, AccentGold),
-                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
-                        ) {
-                            Text(
-                                "В меню",
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Black,
-                                fontFamily = FontFamily.SansSerif
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        if (vm.showIntro) {
-            var introVisible by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) { introVisible = true }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.75f)),
-                contentAlignment = Alignment.Center
-            ) {
-                AnimatedVisibility(
-                    visible = introVisible,
-                    enter = scaleIn(
-                        initialScale = 0.3f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessLow
-                        )
-                    ) + fadeIn(
-                        animationSpec = spring(stiffness = Spring.StiffnessLow)
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            "Кругосветка начинается!",
-                            color = AccentGold,
-                            fontSize = 32.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Serif,
-                            textAlign = TextAlign.Center,
-                            lineHeight = 36.sp
-                        )
-                        Spacer(Modifier.height(24.dp))
-                        Text(
-                            "Вы стоите на пороге большого путешествия!",
-                            color = CardBg,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            "Впереди вас ждут 195 стран и серьёзные испытания, а ваша цель — обогнуть весь земной шар.",
-                            color = CardBg.copy(alpha = 0.9f),
-                            fontSize = 16.sp,
-                            fontFamily = FontFamily.Serif,
-                            textAlign = TextAlign.Center,
-                            lineHeight = 22.sp
-                        )
-                        Spacer(Modifier.height(32.dp))
-                        Button(
-                            onClick = { vm.dismissIntro() },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(58.dp),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = AccentGold,
-                                contentColor = TextDark
-                            )
-                        ) {
-                            Text(
-                                "В путь!",
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.SansSerif
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        val skip = vm.skipMessage
-        if (skip != null && !vm.showIntro && !vm.finished) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                contentAlignment = Alignment.BottomCenter
-            ) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = AccentGold)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            skip,
-                            color = TextDark,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                            fontFamily = FontFamily.SansSerif,
-                            modifier = Modifier.weight(1f)
-                        )
-                        TextButton(onClick = { vm.clearSkipMessage() }) {
-                            Text("OK", color = TextDark, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
-        }
+        Spacer(Modifier.height(16.dp))
     }
 }
 
 @Composable
-private fun HintButton(
-    hints: Int,
-    enabled: Boolean,
-    onClick: () -> Unit
+private fun GameButton(
+    text: String,
+    onClick: () -> Unit,
+    color: Color,
+    borderColor: Color,
+    textScale: Float
 ) {
-    val infinite = rememberInfiniteTransition(label = "hintPulse")
-    val scale by infinite.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.12f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 700, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "hintScale"
-    )
-
-    Box(
+    Button(
+        onClick = onClick,
         modifier = Modifier
-            .size(50.dp)
-            .scale(if (enabled) scale else 1f)
-            .background(if (enabled) AccentGold else AccentGold.copy(alpha = 0.4f), CircleShape)
-            .border(2.dp, TextDark, CircleShape)
-            .clickable(enabled = enabled) { onClick() },
-        contentAlignment = Alignment.Center
+            .fillMaxWidth()
+            .height(64.dp),
+        shape = RoundedCornerShape(4.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = color,
+            contentColor = if (color == TextDark) AccentGold else CardBg
+        ),
+        border = BorderStroke(3.dp, borderColor),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp),
+        contentPadding = PaddingValues(horizontal = 8.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Text("💡", fontSize = 18.sp)
-            Text(
-                "$hints",
-                color = TextDark,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 18.sp,
-                fontFamily = FontFamily.SansSerif
-            )
-        }
-    }
-}
-
-@Composable
-private fun PulsingWinnerTitle() {
-    val infinite = rememberInfiniteTransition(label = "winnerTitle")
-    val scale by infinite.animateFloat(
-        initialValue = 0.95f,
-        targetValue = 1.08f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 700, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "winnerScale"
-    )
-    val alpha by infinite.animateFloat(
-        initialValue = 0.75f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "winnerAlpha"
-    )
-
-    Text(
-        "У нас есть победитель!",
-        color = AccentGold.copy(alpha = alpha),
-        fontSize = 28.sp,
-        fontWeight = FontWeight.Black,
-        fontFamily = FontFamily.Serif,
-        textAlign = TextAlign.Center,
-        modifier = Modifier
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+        Text(
+            text,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Black,
+            fontFamily = FontFamily.SansSerif,
+            color = if (color == TextDark) AccentGold else CardBg,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.graphicsLayer {
+                scaleX = textScale
+                scaleY = textScale
             }
-            .shadow(
-                elevation = 12.dp,
-                shape = RoundedCornerShape(8.dp),
-                ambientColor = AccentGold,
-                spotColor = AccentGold
-            )
-    )
+        )
+    }
 }

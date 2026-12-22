@@ -134,19 +134,10 @@ fun GameScreen(
 
                 if (vm.showQuestion && q != null) {
                     Text(
-                        "Клетка ${vm.currentCell}: ${q.country}",
+                        q.text,
                         color = AccentGold,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.Serif,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Text(
-                        q.text,
-                        color = TextDark,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Serif,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
@@ -289,22 +280,25 @@ fun GameScreen(
 
                 LaunchedEffect(vm.showRollResult) {
                     if (vm.showRollResult) {
+                        // Фаза 1: кубик крутится — 1 сек
                         dicePhase = true
                         val start = System.currentTimeMillis()
-                        while (System.currentTimeMillis() - start < 1400) {
+                        while (System.currentTimeMillis() - start < 1000) {
                             spinValue = (1..6).random()
                             delay(70)
                         }
                         spinValue = vm.dice ?: 1
                         dicePhase = false
 
+                        // Фаза 2: рулетка стран — 0.8 сек
                         val start2 = System.currentTimeMillis()
                         while (System.currentTimeMillis() - start2 < 800) {
                             spinCountry = geographyQuestions.random().country
                             delay(60)
                         }
 
-                        delay(400)
+                        // Фаза 3: показ результата — 1.4 сек
+                        delay(1400)
                         vm.confirmRollResult()
                     }
                 }
@@ -359,7 +353,7 @@ fun GameScreen(
                                 )
                                 Spacer(Modifier.height(16.dp))
                                 Text(
-                                    "Клетка ${vm.currentCell}: $spinCountry",
+                                    "Ты отправляешься на клетку ${vm.currentCell}: $spinCountry",
                                     fontFamily = FontFamily.Serif,
                                     color = TextDark,
                                     fontWeight = FontWeight.Bold,
@@ -723,7 +717,7 @@ private fun CurvedText(
             val h = layout.size.height.toFloat()
 
             rotate(
-                degrees = angleDeg.toFloat() + 90f,
+                degrees = angleDeg.toFloat() - 90f,
                 pivot = Offset(x, y)
             ) {
                 drawText(

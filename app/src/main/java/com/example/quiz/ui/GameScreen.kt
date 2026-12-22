@@ -560,7 +560,6 @@ fun GameScreen(
             }
         }
 
-        // ── Плашка пропуска хода внизу ─────────────────────────
         val skip = vm.skipMessage
         if (skip != null && !vm.showIntro && !vm.finished) {
             Box(
@@ -646,10 +645,7 @@ private fun PulsingWinnerTitle() {
         initialValue = 0.95f,
         targetValue = 1.08f,
         animationSpec = infiniteRepeatable(
-            animation = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessVeryLow
-            ),
+            animation = tween(durationMillis = 700, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "winnerScale"

@@ -1,5 +1,6 @@
 package com.example.quiz.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -16,21 +17,24 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val SandBg = Color(0xFFF4E9D0)
-private val Paper = Color(0xFFFAF3E3)
-private val DarkBrown = Color(0xFF3E2723)
+private val SeaBg = Color(0xFFE8F4F8)
+private val CardBg = Color(0xFFFFFFFF)
+private val TextDark = Color(0xFF1B3A4B)
+private val AccentGold = Color(0xFFF29F05)
+private val AccentBlue = Color(0xFF1E88E5)
+private val LightBlue = Color(0xFFD6EAF2)
 
 @Composable
 fun HowToPlayScreen(onBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SandBg)
+            .background(SeaBg)
             .padding(24.dp)
     ) {
         Text(
             "КАК ИГРАТЬ?",
-            color = DarkBrown,
+            color = TextDark,
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = FontFamily.Serif,
@@ -40,8 +44,10 @@ fun HowToPlayScreen(onBack: () -> Unit) {
 
         Card(
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Paper)
+            shape = RoundedCornerShape(8.dp),
+            border = BorderStroke(3.dp, TextDark),
+            colors = CardDefaults.cardColors(containerColor = CardBg),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -49,11 +55,11 @@ fun HowToPlayScreen(onBack: () -> Unit) {
                     .verticalScroll(rememberScrollState())
             ) {
                 HowStep("🎲", "Бросай кубик", "Ход игрока — кубик от 1 до 6. Твоя фишка движется вперёд по странам мира.")
-                HowStep("🌍", "Отвечай на вопрос", "На каждой клетке — вопрос о стране. На ответ даётся 10 секунд.")
+                HowStep("🌍", "Отвечай на вопрос", "На каждой клетке — вопрос о стране. На ответ даётся 15 секунд.")
                 HowStep("✅", "Правильный ответ", "Ход переходит следующему игроку.")
-                HowStep("❌", "Неправильный ответ", "Ты пропускаешь ход.")
-                HowStep("💡", "Подсказка", "У каждого игрока есть 1 подсказка 50/50. Её можно найти или потерять на некоторых клетках.")
-                HowStep("🏆", "Победа", "Побеждает тот, кто первым дойдёт до 195-й клетки. Если кубик выбросил больше — это тоже финиш.")
+                HowStep("❌", "Неправильный ответ", "Ты пропускаешь следующий ход.")
+                HowStep("💡", "Подсказка", "У каждого игрока есть 1 подсказка 50/50. Кнопка в правом верхнем углу.")
+                HowStep("🏆", "Победа", "Побеждает тот, кто первым дойдёт до 195-й клетки.")
             }
         }
 
@@ -62,9 +68,10 @@ fun HowToPlayScreen(onBack: () -> Unit) {
         OutlinedButton(
             onClick = onBack,
             modifier = Modifier.fillMaxWidth().height(56.dp),
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(4.dp),
+            border = BorderStroke(2.dp, TextDark.copy(alpha = 0.5f))
         ) {
-            Text("← Назад", fontSize = 16.sp)
+            Text("← Назад", fontSize = 16.sp, color = TextDark)
         }
     }
 }
@@ -80,14 +87,14 @@ private fun HowStep(emoji: String, title: String, text: String) {
         Column {
             Text(
                 title,
-                color = DarkBrown,
+                color = TextDark,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
                 fontFamily = FontFamily.Serif
             )
             Text(
                 text,
-                color = DarkBrown.copy(alpha = 0.8f),
+                color = TextDark.copy(alpha = 0.8f),
                 fontSize = 14.sp
             )
         }

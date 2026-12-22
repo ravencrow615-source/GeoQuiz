@@ -5,7 +5,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import kotlin.random.Random
 
 data class PlayerState(
     val name: String,
@@ -145,11 +144,14 @@ class GameViewModel : ViewModel() {
         player.position = newPos
         currentCell = newPos + 1
 
-        // Случайный вопрос + перемешивание ответов
+        // Страна — по клетке
+        val country = geographyQuestions[newPos].country
+        // Вопрос — случайный, ответы перемешаны
         val base = geographyQuestions.random()
         val indexed = base.options.mapIndexed { idx, opt -> idx to opt }.shuffled()
         val newCorrect = indexed.indexOfFirst { it.first == base.correctIndex }
         val shuffledQuestion = base.copy(
+            country = country,
             options = indexed.map { it.second },
             correctIndex = newCorrect
         )

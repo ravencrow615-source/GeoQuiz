@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import kotlin.random.Random
 
 data class PlayerState(
     val name: String,
@@ -103,9 +104,28 @@ class GameViewModel : ViewModel() {
         showIntro = true
     }
 
-    fun dismissIntro() {
-        showIntro = false
+    fun resetAll() {
+        players.clear()
+        currentPlayerIndex = 0
+        dice = null
+        currentQuestion = null
+        currentCell = 0
+        showQuestion = false
+        finished = false
+        winner = null
+        winnerPhrase = ""
+        timerLeft = 15
+        hiddenOptions = emptyList()
+        showRollResult = false
+        showAnswerResult = false
+        lastAnswerCorrect = false
+        lastAnswerIndex = null
+        answerMessage = ""
+        skipMessage = null
+        showIntro = true
     }
+
+    fun dismissIntro() { showIntro = false }
 
     fun rollDice() {
         if (showQuestion || finished) return
@@ -124,7 +144,17 @@ class GameViewModel : ViewModel() {
 
         player.position = newPos
         currentCell = newPos + 1
-        currentQuestion = geographyQuestions[newPos]
+
+        // Случайный вопрос + перемешивание ответов
+        val base = geographyQuestions.random()
+        val indexed = base.options.mapIndexed { idx, opt -> idx to opt }.shuffled()
+        val newCorrect = indexed.indexOfFirst { it.first == base.correctIndex }
+        val shuffledQuestion = base.copy(
+            options = indexed.map { it.second },
+            correctIndex = newCorrect
+        )
+
+        currentQuestion = shuffledQuestion
         showRollResult = true
     }
 
@@ -204,7 +234,10 @@ class GameViewModel : ViewModel() {
 
         currentPlayerIndex = next
         skipMessage = if (skippedNames.isNotEmpty()) {
-            "Пропуск хода: " + skippedNames.joinToString(", ")
+            when (skippedNames.size) {
+                1 -> "${skippedNames[0]} пропускает ход"
+                else -> skippedNames.joinToString(", ") + " пропускают ход"
+            }
         } else null
     }
 

@@ -135,7 +135,7 @@ private fun GameButton(
     val rotation = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
-        delay(600) // ждём, пока выедут кнопки
+        delay(600)
         val start = System.currentTimeMillis()
         while (System.currentTimeMillis() - start < 2000) {
             rotation.animateTo(

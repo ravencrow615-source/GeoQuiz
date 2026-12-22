@@ -17,12 +17,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val SandBg = Color(0xFFF4E9D0)
-private val Paper = Color(0xFFFAF3E3)
-private val DarkBrown = Color(0xFF3E2723)
-private val Terracotta = Color(0xFFC97B4A)
-private val TerracottaDark = Color(0xFFA85E33)
-private val Cream = Color(0xFFFFF8E7)
+private val SeaBg = Color(0xFFE8F4F8)
+private val CardBg = Color(0xFFFFFFFF)
+private val TextDark = Color(0xFF1B3A4B)
+private val AccentGold = Color(0xFFF29F05)
+private val AccentGoldDark = Color(0xFFC87F00)
+private val AccentBlue = Color(0xFF1E88E5)
+private val LightBlue = Color(0xFFD6EAF2)
 
 @Composable
 fun PlayersScreen(
@@ -35,7 +36,7 @@ fun PlayersScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SandBg)
+            .background(SeaBg)
             .padding(24.dp)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.Center,
@@ -43,7 +44,7 @@ fun PlayersScreen(
     ) {
         Text(
             "Сколько игроков?",
-            color = DarkBrown,
+            color = TextDark,
             fontSize = 26.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = FontFamily.Serif,
@@ -58,12 +59,12 @@ fun PlayersScreen(
                 Button(
                     onClick = { count = n },
                     modifier = Modifier.size(60.dp),
-                    shape = RoundedCornerShape(30.dp),
+                    shape = RoundedCornerShape(4.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (selected) Terracotta else Paper,
-                        contentColor = if (selected) Cream else DarkBrown
+                        containerColor = if (selected) TextDark else CardBg,
+                        contentColor = if (selected) AccentGold else TextDark
                     ),
-                    border = BorderStroke(2.dp, if (selected) TerracottaDark else DarkBrown.copy(alpha = 0.3f)),
+                    border = BorderStroke(2.dp, if (selected) AccentGold else TextDark.copy(alpha = 0.3f)),
                     contentPadding = PaddingValues(0.dp)
                 ) {
                     Text("$n", fontSize = 20.sp, fontWeight = FontWeight.Black)
@@ -75,7 +76,7 @@ fun PlayersScreen(
 
         Text(
             "Введите имена игроков:",
-            color = DarkBrown,
+            color = TextDark,
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = FontFamily.Serif
@@ -91,12 +92,12 @@ fun PlayersScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Terracotta,
-                    unfocusedBorderColor = DarkBrown.copy(alpha = 0.4f),
-                    focusedLabelColor = Terracotta,
-                    unfocusedLabelColor = DarkBrown.copy(alpha = 0.6f),
-                    focusedTextColor = DarkBrown,
-                    unfocusedTextColor = DarkBrown
+                    focusedBorderColor = AccentGold,
+                    unfocusedBorderColor = TextDark.copy(alpha = 0.4f),
+                    focusedLabelColor = AccentGold,
+                    unfocusedLabelColor = TextDark.copy(alpha = 0.6f),
+                    focusedTextColor = TextDark,
+                    unfocusedTextColor = TextDark
                 )
             )
         }
@@ -111,18 +112,18 @@ fun PlayersScreen(
                 onStartGame(list)
             },
             modifier = Modifier.fillMaxWidth().height(60.dp),
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(4.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Terracotta,
-                contentColor = Cream
+                containerColor = TextDark,
+                contentColor = AccentGold
             ),
-            border = BorderStroke(2.dp, TerracottaDark)
+            border = BorderStroke(3.dp, AccentGold)
         ) {
             Text(
                 "НАЧАТЬ",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Black,
-                fontFamily = FontFamily.Serif
+                fontFamily = FontFamily.SansSerif
             )
         }
 
@@ -131,9 +132,10 @@ fun PlayersScreen(
         OutlinedButton(
             onClick = onBack,
             modifier = Modifier.fillMaxWidth().height(56.dp),
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(4.dp),
+            border = BorderStroke(2.dp, TextDark.copy(alpha = 0.5f))
         ) {
-            Text("← Назад", fontSize = 16.sp)
+            Text("← Назад", fontSize = 16.sp, color = TextDark)
         }
     }
 }

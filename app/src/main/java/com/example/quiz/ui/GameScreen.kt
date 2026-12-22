@@ -26,6 +26,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.quiz.GameViewModel
 import com.example.quiz.R
@@ -75,7 +77,7 @@ fun GameScreen(
             modifier = Modifier.fillMaxSize()
         )
 
-        if (!vm.showIntro) {
+        if (!vm.showIntro && !vm.finished) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -263,62 +265,6 @@ fun GameScreen(
                         }
                     }
 
-                } else if (vm.finished && vm.winner != null) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text("🏆", fontSize = 72.sp)
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            "У нас есть победитель!",
-                            color = AccentGold,
-                            fontSize = 28.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Serif,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            vm.winner!!.name,
-                            color = TextDark,
-                            fontSize = 32.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(Modifier.height(24.dp))
-                        Text(
-                            vm.winnerPhrase,
-                            color = TextDark.copy(alpha = 0.85f),
-                            fontSize = 18.sp,
-                            fontStyle = FontStyle.Italic,
-                            textAlign = TextAlign.Center,
-                            fontFamily = FontFamily.Cursive
-                        )
-                        Spacer(Modifier.height(40.dp))
-                        Button(
-                            onClick = onExitToMenu,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(58.dp),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = AccentGold,
-                                contentColor = TextDark
-                            )
-                        ) {
-                            Text(
-                                "В меню",
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.SansSerif
-                            )
-                        }
-                    }
-
                 } else {
                     Spacer(Modifier.weight(1f))
 
@@ -365,48 +311,74 @@ fun GameScreen(
                     }
                 }
 
-                AlertDialog(
+                Dialog(
                     onDismissRequest = { },
-                    title = {
-                        Text(
-                            "🎲 На кубике выпало ${vm.dice}",
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.SansSerif,
-                            color = TextDark
-                        )
-                    },
-                    text = {
-                        Column {
+                    properties = DialogProperties(
+                        dismissOnBackPress = false,
+                        dismissOnClickOutside = false
+                    )
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = CardBg,
+                        border = BorderStroke(3.dp, TextDark),
+                        shadowElevation = 12.dp
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(24.dp)
+                        ) {
+                            Text(
+                                "🎲 На кубике выпало ${vm.dice}",
+                                fontWeight = FontWeight.Black,
+                                fontFamily = FontFamily.Serif,
+                                color = TextDark,
+                                fontSize = 24.sp
+                            )
+                            Spacer(Modifier.height(16.dp))
                             Text(
                                 if (spinning) "Клетка ${vm.currentCell}: $spinCountry"
                                 else "Клетка ${vm.currentCell}: ${q.country}",
                                 fontFamily = FontFamily.Serif,
                                 color = TextDark,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 17.sp
+                                fontSize = 20.sp
                             )
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(Modifier.height(12.dp))
                             if (!spinning) {
                                 Text(
                                     "Внимание! Вопрос!",
                                     fontFamily = FontFamily.Serif,
-                                    color = AccentBlue,
+                                    color = AccentGold,
                                     fontWeight = FontWeight.Black,
-                                    fontSize = 17.sp
+                                    fontSize = 20.sp
                                 )
                             }
+                            Spacer(Modifier.height(24.dp))
+                            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                                Button(
+                                    onClick = { vm.confirmRollResult() },
+                                    enabled = !spinning,
+                                    shape = RoundedCornerShape(4.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = TextDark,
+                                        contentColor = AccentGold
+                                    ),
+                                    border = BorderStroke(2.dp, AccentGold),
+                                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                                ) {
+                                    Text(
+                                        "OK",
+                                        fontWeight = FontWeight.Black,
+                                        fontFamily = FontFamily.SansSerif,
+                                        fontSize = 16.sp
+                                    )
+                                }
+                            }
                         }
-                    },
-                    confirmButton = {
-                        TextButton(
-                            onClick = { vm.confirmRollResult() },
-                            enabled = !spinning
-                        ) {
-                            Text("OK", fontWeight = FontWeight.Bold)
-                        }
-                    },
-                    containerColor = CardBg
-                )
+                    }
+                }
             }
 
             if (vm.showAnswerResult) {
@@ -438,6 +410,95 @@ fun GameScreen(
             }
         }
 
+        // ── Экран победителя (пружинный + салют + мишура) ──────
+        if (vm.finished && vm.winner != null) {
+            var winVisible by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) { winVisible = true }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.6f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Fireworks()
+
+                AnimatedVisibility(
+                    visible = winVisible,
+                    enter = scaleIn(
+                        initialScale = 0.3f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessLow
+                        )
+                    ) + fadeIn(
+                        animationSpec = spring(stiffness = Spring.StiffnessLow)
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("🏆", fontSize = 72.sp)
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            "У нас есть победитель!",
+                            color = AccentGold,
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Black,
+                            fontFamily = FontFamily.Serif,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            vm.winner!!.name,
+                            color = CardBg,
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Serif,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(Modifier.height(24.dp))
+                        Text(
+                            vm.winnerPhrase,
+                            color = CardBg.copy(alpha = 0.9f),
+                            fontSize = 18.sp,
+                            fontStyle = FontStyle.Italic,
+                            textAlign = TextAlign.Center,
+                            fontFamily = FontFamily.Cursive
+                        )
+                        Spacer(Modifier.height(40.dp))
+                        Button(
+                            onClick = {
+                                vm.restart()
+                                onExitToMenu()
+                            },
+                            modifier = Modifier
+                                .width(260.dp)
+                                .height(64.dp),
+                            shape = RoundedCornerShape(4.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = TextDark,
+                                contentColor = AccentGold
+                            ),
+                            border = BorderStroke(3.dp, AccentGold),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
+                        ) {
+                            Text(
+                                "В меню",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Black,
+                                fontFamily = FontFamily.SansSerif
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // ── Приветственное окно (пружинный) ─────────────────────
         if (vm.showIntro) {
             var introVisible by remember { mutableStateOf(false) }
             LaunchedEffect(Unit) { introVisible = true }

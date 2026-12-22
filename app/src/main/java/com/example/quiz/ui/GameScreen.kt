@@ -1,8 +1,7 @@
 package com.example.quiz.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.*
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.BorderStroke
@@ -17,6 +16,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -106,13 +106,12 @@ fun GameScreen(
                                 fontFamily = FontFamily.SansSerif
                             )
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("💡", fontSize = 18.sp)
-                            Text(
-                                " ${player.hints}",
-                                color = TextDark,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace
+
+                        if (player.hints > 0) {
+                            HintButton(
+                                hints = player.hints,
+                                enabled = vm.showQuestion && !vm.showAnswerResult && vm.hiddenOptions.isEmpty(),
+                                onClick = { vm.useHint() }
                             )
                         }
                     }
@@ -248,23 +247,6 @@ fun GameScreen(
                         }
                     }
 
-                    if (player != null && player.hints > 0 && !vm.showAnswerResult) {
-                        OutlinedButton(
-                            onClick = { vm.useHint() },
-                            modifier = Modifier.fillMaxWidth().height(48.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = TextDark.copy(alpha = 0.7f)
-                            )
-                        ) {
-                            Text(
-                                "💡 50/50",
-                                fontFamily = FontFamily.SansSerif,
-                                fontSize = 15.sp
-                            )
-                        }
-                    }
-
                 } else {
                     Spacer(Modifier.weight(1f))
 
@@ -382,35 +364,63 @@ fun GameScreen(
             }
 
             if (vm.showAnswerResult) {
-                AlertDialog(
+                Dialog(
                     onDismissRequest = { },
-                    title = {
-                        Text(
-                            if (vm.lastAnswerCorrect) "✅ Верно!" else "❌ Ошибка",
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif,
-                            color = TextDark
-                        )
-                    },
-                    text = {
-                        Text(
-                            vm.answerMessage,
-                            fontFamily = FontFamily.Serif,
-                            color = TextDark,
-                            fontSize = 16.sp
-                        )
-                    },
-                    confirmButton = {
-                        TextButton(onClick = { vm.confirmAnswerResult() }) {
-                            Text("OK", fontWeight = FontWeight.Bold)
+                    properties = DialogProperties(
+                        dismissOnBackPress = false,
+                        dismissOnClickOutside = false
+                    )
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = CardBg,
+                        border = BorderStroke(3.dp, TextDark),
+                        shadowElevation = 12.dp
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(24.dp)
+                        ) {
+                            Text(
+                                if (vm.lastAnswerCorrect) "✅" else "❌",
+                                fontSize = 48.sp
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                vm.answerMessage,
+                                fontFamily = FontFamily.Serif,
+                                color = TextDark,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 22.sp,
+                                lineHeight = 28.sp
+                            )
+                            Spacer(Modifier.height(24.dp))
+                            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                                Button(
+                                    onClick = { vm.confirmAnswerResult() },
+                                    shape = RoundedCornerShape(4.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = TextDark,
+                                        contentColor = AccentGold
+                                    ),
+                                    border = BorderStroke(2.dp, AccentGold),
+                                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                                ) {
+                                    Text(
+                                        "OK",
+                                        fontWeight = FontWeight.Black,
+                                        fontFamily = FontFamily.SansSerif,
+                                        fontSize = 16.sp
+                                    )
+                                }
+                            }
                         }
-                    },
-                    containerColor = CardBg
-                )
+                    }
+                }
             }
         }
 
-        // ── Экран победителя (пружинный + салют + мишура) ──────
         if (vm.finished && vm.winner != null) {
             var winVisible by remember { mutableStateOf(false) }
             LaunchedEffect(Unit) { winVisible = true }
@@ -498,7 +508,6 @@ fun GameScreen(
             }
         }
 
-        // ── Приветственное окно (пружинный) ─────────────────────
         if (vm.showIntro) {
             var introVisible by remember { mutableStateOf(false) }
             LaunchedEffect(Unit) { introVisible = true }
@@ -576,6 +585,46 @@ fun GameScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun HintButton(
+    hints: Int,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    val infinite = rememberInfiniteTransition(label = "hintPulse")
+    val scale by infinite.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.12f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 700, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "hintScale"
+    )
+
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .scale(if (enabled) scale else 1f)
+            .background(if (enabled) AccentGold else AccentGold.copy(alpha = 0.4f), CircleShape)
+            .border(2.dp, TextDark, CircleShape)
+            .clickable(enabled = enabled) { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("💡", fontSize = 18.sp)
+            Spacer(Modifier.width(2.dp))
+            Text(
+                "$hints",
+                color = TextDark,
+                fontWeight = FontWeight.Black,
+                fontSize = 14.sp,
+                fontFamily = FontFamily.Monospace
+            )
         }
     }
 }

@@ -18,13 +18,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -258,19 +263,49 @@ fun GameScreen(
             }
 
             if (vm.showRollResult && q != null) {
-                var spinning by remember { mutableStateOf(true) }
+                var dicePhase by remember { mutableStateOf(true) }
+                var spinValue by remember { mutableStateOf((1..6).random()) }
                 var spinCountry by remember { mutableStateOf(geographyQuestions.first().country) }
+
+                val infinite = rememberInfiniteTransition(label = "diceSpin")
+                val wobble by infinite.animateFloat(
+                    initialValue = -18f,
+                    targetValue = 18f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(durationMillis = 120, easing = LinearEasing),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "diceWobble"
+                )
+                val jump by infinite.animateFloat(
+                    initialValue = -20f,
+                    targetValue = 0f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "diceJump"
+                )
 
                 LaunchedEffect(vm.showRollResult) {
                     if (vm.showRollResult) {
-                        spinning = true
-                        val startTime = System.currentTimeMillis()
-                        val duration = 2000L
-                        while (System.currentTimeMillis() - startTime < duration) {
+                        dicePhase = true
+                        val start = System.currentTimeMillis()
+                        while (System.currentTimeMillis() - start < 1400) {
+                            spinValue = (1..6).random()
+                            delay(70)
+                        }
+                        spinValue = vm.dice ?: 1
+                        dicePhase = false
+
+                        val start2 = System.currentTimeMillis()
+                        while (System.currentTimeMillis() - start2 < 800) {
                             spinCountry = geographyQuestions.random().country
                             delay(60)
                         }
-                        spinning = false
+
+                        delay(400)
+                        vm.confirmRollResult()
                     }
                 }
 
@@ -290,26 +325,47 @@ fun GameScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(24.dp)
+                                .padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text(
-                                "🎲 На кубике выпало ${vm.dice}",
-                                fontWeight = FontWeight.Black,
-                                fontFamily = FontFamily.Serif,
-                                color = TextDark,
-                                fontSize = 24.sp
-                            )
-                            Spacer(Modifier.height(16.dp))
-                            Text(
-                                if (spinning) "Клетка ${vm.currentCell}: $spinCountry"
-                                else "Клетка ${vm.currentCell}: ${q.country}",
-                                fontFamily = FontFamily.Serif,
-                                color = TextDark,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 20.sp
-                            )
-                            Spacer(Modifier.height(12.dp))
-                            if (!spinning) {
+                            if (dicePhase) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    Text(
+                                        "🎲",
+                                        fontSize = 64.sp,
+                                        modifier = Modifier
+                                            .offset(y = jump.dp)
+                                            .graphicsLayer { rotationZ = wobble }
+                                    )
+                                    Spacer(Modifier.width(16.dp))
+                                    Text(
+                                        "$spinValue",
+                                        fontSize = 64.sp,
+                                        fontWeight = FontWeight.Black,
+                                        color = AccentGold,
+                                        fontFamily = FontFamily.Serif
+                                    )
+                                }
+                            } else {
+                                Text(
+                                    "🎲 На кубике выпало ${vm.dice}",
+                                    fontWeight = FontWeight.Black,
+                                    fontFamily = FontFamily.Serif,
+                                    color = TextDark,
+                                    fontSize = 24.sp
+                                )
+                                Spacer(Modifier.height(16.dp))
+                                Text(
+                                    "Клетка ${vm.currentCell}: $spinCountry",
+                                    fontFamily = FontFamily.Serif,
+                                    color = TextDark,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 20.sp
+                                )
+                                Spacer(Modifier.height(12.dp))
                                 Text(
                                     "Внимание! Вопрос!",
                                     fontFamily = FontFamily.Serif,
@@ -317,27 +373,6 @@ fun GameScreen(
                                     fontWeight = FontWeight.Black,
                                     fontSize = 20.sp
                                 )
-                            }
-                            Spacer(Modifier.height(24.dp))
-                            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                                Button(
-                                    onClick = { vm.confirmRollResult() },
-                                    enabled = !spinning,
-                                    shape = RoundedCornerShape(4.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = TextDark,
-                                        contentColor = AccentGold
-                                    ),
-                                    border = BorderStroke(2.dp, AccentGold),
-                                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-                                ) {
-                                    Text(
-                                        "OK",
-                                        fontWeight = FontWeight.Black,
-                                        fontFamily = FontFamily.SansSerif,
-                                        fontSize = 16.sp
-                                    )
-                                }
                             }
                         }
                     }
@@ -563,7 +598,6 @@ fun GameScreen(
             }
         }
 
-        // ── Плашка пропуска хода (красная, внизу, по центру, без кнопки) ──
         val skip = vm.skipMessage
         if (skip != null && !vm.showIntro && !vm.finished) {
             Box(
@@ -621,11 +655,10 @@ private fun HintButton(
 
     Box(
         modifier = Modifier
-            .size(80.dp)
+            .size(86.dp)
             .scale(if (enabled) scale else 1f),
         contentAlignment = Alignment.Center
     ) {
-        // Круглая кнопка с серым фоном
         Box(
             modifier = Modifier
                 .size(58.dp)
@@ -649,43 +682,54 @@ private fun HintButton(
             }
         }
 
-        // Надпись «ПОДСКАЗКА» по нижней дуге
-        Canvas(
+        CurvedText(
+            text = "ПОДСКАЗКА",
             modifier = Modifier
-                .size(80.dp)
-                .offset(y = 12.dp)
-        ) {
-            val text = "ПОДСКАЗКА"
-            val radius = size.width * 0.44f
-            val centerX = size.width / 2f
-            val centerY = size.height / 2f
+                .size(86.dp)
+                .offset(y = 16.dp)
+        )
+    }
+}
 
-            val totalAngle = 140f
-            val startAngle = 90f - totalAngle / 2f
-            val step = totalAngle / (text.length - 1).coerceAtLeast(1)
+@Composable
+private fun CurvedText(
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    val textMeasurer = rememberTextMeasurer()
+    val style = TextStyle(
+        color = TextDark,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        fontFamily = FontFamily.Serif
+    )
 
-            val paint = android.graphics.Paint().apply {
-                color = android.graphics.Color.parseColor("#1B3A4B")
-                textSize = 26f
-                isAntiAlias = true
-                typeface = android.graphics.Typeface.create(
-                    android.graphics.Typeface.SERIF,
-                    android.graphics.Typeface.BOLD
+    Canvas(modifier = modifier) {
+        val radius = size.width * 0.44f
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val totalAngle = 140f
+        val startAngle = 90f - totalAngle / 2f
+        val step = totalAngle / (text.length - 1).coerceAtLeast(1)
+
+        text.forEachIndexed { index, ch ->
+            val angleDeg = startAngle + step * index
+            val angleRad = Math.toRadians(angleDeg.toDouble())
+            val x = cx + cos(angleRad).toFloat() * radius
+            val y = cy + sin(angleRad).toFloat() * radius
+
+            val layout = textMeasurer.measure(ch.toString(), style)
+            val w = layout.size.width.toFloat()
+            val h = layout.size.height.toFloat()
+
+            rotate(
+                degrees = angleDeg.toFloat() + 90f,
+                pivot = Offset(x, y)
+            ) {
+                drawText(
+                    textLayoutResult = layout,
+                    topLeft = Offset(x - w / 2f, y - h / 2f)
                 )
-                textAlign = android.graphics.Paint.Align.CENTER
-            }
-
-            text.forEachIndexed { index, ch ->
-                val angleDeg = startAngle + step * index
-                val angleRad = Math.toRadians(angleDeg.toDouble())
-                val x = centerX + cos(angleRad).toFloat() * radius
-                val y = centerY + sin(angleRad).toFloat() * radius
-
-                drawContext.canvas.save()
-                drawContext.canvas.translate(x, y)
-                drawContext.canvas.rotate(angleDeg.toFloat() + 90f)
-                drawContext.canvas.nativeCanvas.drawText(ch.toString(), 0f, 0f, paint)
-                drawContext.canvas.restore()
             }
         }
     }

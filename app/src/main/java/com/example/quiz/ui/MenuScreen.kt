@@ -109,7 +109,7 @@ fun MenuScreen(
         Spacer(Modifier.height(16.dp))
 
         Text(
-            "v. 1.18\nravencrow615@gmail.com",
+            "v.1.20\nravencrow615@gmail.com",
             color = TextDark.copy(alpha = 0.5f),
             fontSize = 12.sp,
             textAlign = TextAlign.Center,

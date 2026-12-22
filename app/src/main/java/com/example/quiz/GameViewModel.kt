@@ -53,6 +53,9 @@ class GameViewModel : ViewModel() {
     var skipMessage by mutableStateOf<String?>(null)
         private set
 
+    var showIntro by mutableStateOf(true)
+        private set
+
     val totalCells: Int
         get() = geographyQuestions.size
 
@@ -97,6 +100,11 @@ class GameViewModel : ViewModel() {
         lastAnswerIndex = null
         answerMessage = ""
         skipMessage = null
+        showIntro = true
+    }
+
+    fun dismissIntro() {
+        showIntro = false
     }
 
     fun rollDice() {

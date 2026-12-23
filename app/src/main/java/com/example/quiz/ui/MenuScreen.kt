@@ -1,7 +1,6 @@
 package com.example.quiz.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.slideInHorizontally
@@ -25,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.quiz.R
 import kotlinx.coroutines.delay
-import kotlin.random.Random
+import kotlinx.coroutines.launch
 
 private val SeaBg = Color(0xFFE8F4F8)
 private val CardBg = Color(0xFFFFFFFF)
@@ -132,28 +131,21 @@ private fun GameButton(
     color: Color,
     borderColor: Color
 ) {
-    val rotation = remember { Animatable(0f) }
+    val contentColor = if (color == TextDark) AccentGold else CardBg
+
+    val wave = remember { mutableStateListOf<Float>().apply { repeat(text.length) { add(0f) } } }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         delay(600)
-        val start = System.currentTimeMillis()
-        while (System.currentTimeMillis() - start < 2000) {
-            rotation.animateTo(
-                targetValue = Random.nextFloat() * 14f - 7f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioHighBouncy,
-                    stiffness = Spring.StiffnessMedium
-                )
-            )
-            delay(100)
+        for (i in text.indices) {
+            scope.launch {
+                wave[i] = -10f
+                delay(200)
+                wave[i] = 0f
+            }
+            delay(40)
         }
-        rotation.animateTo(
-            targetValue = 0f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioNoBouncy,
-                stiffness = Spring.StiffnessLow
-            )
-        )
     }
 
     Button(
@@ -164,23 +156,30 @@ private fun GameButton(
         shape = RoundedCornerShape(4.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = color,
-            contentColor = if (color == TextDark) AccentGold else CardBg
+            contentColor = contentColor
         ),
         border = BorderStroke(3.dp, borderColor),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp),
         contentPadding = PaddingValues(horizontal = 8.dp)
     ) {
-        Text(
-            text,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Black,
-            fontFamily = FontFamily.SansSerif,
-            color = if (color == TextDark) AccentGold else CardBg,
-            maxLines = 1,
-            softWrap = false,
-            modifier = Modifier.graphicsLayer {
-                rotationZ = rotation.value
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            text.forEachIndexed { index, ch ->
+                Text(
+                    text = ch.toString(),
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Black,
+                    fontFamily = FontFamily.SansSerif,
+                    color = contentColor,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.graphicsLayer {
+                        translationY = wave.getOrElse(index) { 0f }
+                    }
+                )
             }
-        )
+        }
     }
 }

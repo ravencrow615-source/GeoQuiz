@@ -137,14 +137,14 @@ private fun GameButton(
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
-        delay(600)
+        delay(300)
         for (i in text.indices) {
             scope.launch {
                 wave[i] = -10f
-                delay(200)
+                delay(100)
                 wave[i] = 0f
             }
-            delay(40)
+            delay(20)
         }
     }
 

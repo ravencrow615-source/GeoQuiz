@@ -2,6 +2,7 @@ package com.example.quiz.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,10 +29,15 @@ private val LightBlue = Color(0xFFD6EAF2)
 @Composable
 fun PlayersScreen(
     onBack: () -> Unit,
-    onStartGame: (List<String>) -> Unit
+    onStartGame: (List<String>, List<String>) -> Unit
 ) {
     var count by remember { mutableStateOf(2) }
     val names = remember { mutableStateListOf("", "", "", "") }
+    val avatars = remember { mutableStateListOf("🦊", "🐻", "🐼", "🦁") }
+
+    val animalChoices = listOf(
+        "🦊", "🐻", "🐼", "🦁", "🐸", "🐱", "🐶", "🦉", "🦄", "🐺", "🐯", "🐨"
+    )
 
     Column(
         modifier = Modifier
@@ -100,16 +106,71 @@ fun PlayersScreen(
                     unfocusedTextColor = TextDark
                 )
             )
+
+            // Выбор аватарки
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Аватарка игрока ${i + 1}:",
+                color = TextDark.copy(alpha = 0.7f),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(4.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                animalChoices.take(6).forEach { emoji ->
+                    val selected = avatars[i] == emoji
+                    Box(
+                        modifier = Modifier
+                            .size(46.dp)
+                            .background(
+                                if (selected) AccentGold else CardBg,
+                                RoundedCornerShape(10.dp)
+                            )
+                            .clickable { avatars[i] = emoji },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(emoji, fontSize = 24.sp)
+                    }
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                animalChoices.drop(6).forEach { emoji ->
+                    val selected = avatars[i] == emoji
+                    Box(
+                        modifier = Modifier
+                            .size(46.dp)
+                            .background(
+                                if (selected) AccentGold else CardBg,
+                                RoundedCornerShape(10.dp)
+                            )
+                            .clickable { avatars[i] = emoji },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(emoji, fontSize = 24.sp)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
         }
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(12.dp))
 
         Button(
             onClick = {
-                val list = (0 until count).map { i ->
+                val nameList = (0 until count).map { i ->
                     names[i].ifBlank { "Игрок ${i + 1}" }
                 }
-                onStartGame(list)
+                val avatarList = (0 until count).map { i -> avatars[i] }
+                onStartGame(nameList, avatarList)
             },
             modifier = Modifier.fillMaxWidth().height(60.dp),
             shape = RoundedCornerShape(4.dp),

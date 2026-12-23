@@ -16,6 +16,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -48,7 +49,7 @@ private val WrongColor = Color(0xFFE53935)
 @Composable
 fun GameScreen(
     playerNames: List<String>,
-    playerAvatars: List<String>,
+    playerAvatars: List<Int>,
     onExitToMenu: () -> Unit
 ) {
     val vm: GameViewModel = viewModel()
@@ -96,16 +97,15 @@ fun GameScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            // Аватарка
-                            Box(
+                            Image(
+                                painter = painterResource(id = player.avatarRes),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
                                 modifier = Modifier
-                                    .size(52.dp)
-                                    .background(Color(player.color), RoundedCornerShape(10.dp))
-                                    .border(2.dp, TextDark, RoundedCornerShape(10.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(player.avatar, fontSize = 28.sp)
-                            }
+                                    .size(56.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .border(3.dp, Color(player.color), RoundedCornerShape(10.dp))
+                            )
                             Spacer(Modifier.width(12.dp))
                             Text(
                                 "Ходит: ${player.name}",
@@ -675,21 +675,24 @@ private fun HintButton(
         label = "hintScale"
     )
 
-    Card(
+    Box(
         modifier = Modifier
             .fillMaxWidth(0.5f)
             .height(50.dp)
             .scale(if (enabled) scale else 1f)
+            .background(
+                color = if (enabled) Color(0xFFFFF3D6) else Color(0xFFF0F0F0),
+                shape = RoundedCornerShape(12.dp)
+            )
+            .border(
+                width = 2.dp,
+                color = if (enabled) AccentGoldDark else TextDark.copy(alpha = 0.4f),
+                shape = RoundedCornerShape(12.dp)
+            )
             .clickable(enabled = enabled) { onClick() },
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = AccentGold.copy(alpha = 0.15f)
-        ),
-        border = BorderStroke(2.dp, AccentGoldDark),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        contentAlignment = Alignment.Center
     ) {
         Row(
-            modifier = Modifier.fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {

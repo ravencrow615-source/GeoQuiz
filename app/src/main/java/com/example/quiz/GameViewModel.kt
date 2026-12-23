@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 
 data class PlayerState(
     val name: String,
+    val avatar: String,
     val color: Long,
     var position: Int = 0,
     var hints: Int = 1,
@@ -76,13 +77,17 @@ class GameViewModel : ViewModel() {
         "Сомнительно, но окей"
     )
 
-    fun startGame(playerNames: List<String>) {
+    fun startGame(playerNames: List<String>, playerAvatars: List<String>) {
         players.clear()
         val colors = listOf(
             0xFF4CAF50, 0xFFF44336, 0xFF2196F3, 0xFFFFC107
         ).shuffled()
         playerNames.forEachIndexed { i, name ->
-            players.add(PlayerState(name, colors[i]))
+            players.add(PlayerState(
+                name = name,
+                avatar = playerAvatars.getOrElse(i) { "🦊" },
+                color = colors[i]
+            ))
         }
         currentPlayerIndex = 0
         dice = null
@@ -144,9 +149,7 @@ class GameViewModel : ViewModel() {
         player.position = newPos
         currentCell = newPos + 1
 
-        // Страна — по клетке
         val country = geographyQuestions[newPos].country
-        // Вопрос — случайный, ответы перемешаны
         val base = geographyQuestions.random()
         val indexed = base.options.mapIndexed { idx, opt -> idx to opt }.shuffled()
         val newCorrect = indexed.indexOfFirst { it.first == base.correctIndex }
@@ -245,5 +248,5 @@ class GameViewModel : ViewModel() {
 
     fun clearSkipMessage() { skipMessage = null }
 
-    fun restart() { startGame(players.map { it.name }) }
+    fun restart() { startGame(players.map { it.name }, players.map { it.avatar }) }
 }

@@ -50,6 +50,7 @@ class MainActivity : ComponentActivity() {
 fun AppNav(onExit: () -> Unit) {
     var screen by remember { mutableStateOf(Screen.MENU) }
     var playerNames by remember { mutableStateOf(listOf<String>()) }
+    var playerAvatars by remember { mutableStateOf(listOf<String>()) }
 
     when (screen) {
         Screen.MENU -> MenuScreen(
@@ -64,14 +65,16 @@ fun AppNav(onExit: () -> Unit) {
 
         Screen.PLAYERS -> PlayersScreen(
             onBack = { screen = Screen.MENU },
-            onStartGame = { names ->
+            onStartGame = { names, avatars ->
                 playerNames = names
+                playerAvatars = avatars
                 screen = Screen.GAME
             }
         )
 
         Screen.GAME -> GameScreen(
             playerNames = playerNames,
+            playerAvatars = playerAvatars,
             onExitToMenu = { screen = Screen.MENU }
         )
     }

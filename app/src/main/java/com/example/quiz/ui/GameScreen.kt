@@ -48,13 +48,14 @@ private val WrongColor = Color(0xFFE53935)
 @Composable
 fun GameScreen(
     playerNames: List<String>,
+    playerAvatars: List<String>,
     onExitToMenu: () -> Unit
 ) {
     val vm: GameViewModel = viewModel()
 
     LaunchedEffect(playerNames) {
         if (playerNames.isNotEmpty()) {
-            vm.startGame(playerNames)
+            vm.startGame(playerNames, playerAvatars)
         }
     }
 
@@ -95,13 +96,17 @@ fun GameScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            // Аватарка
                             Box(
                                 modifier = Modifier
-                                    .size(28.dp)
-                                    .background(Color(player.color), CircleShape)
-                                    .border(2.dp, TextDark, CircleShape)
-                            )
-                            Spacer(Modifier.width(10.dp))
+                                    .size(52.dp)
+                                    .background(Color(player.color), RoundedCornerShape(10.dp))
+                                    .border(2.dp, TextDark, RoundedCornerShape(10.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(player.avatar, fontSize = 28.sp)
+                            }
+                            Spacer(Modifier.width(12.dp))
                             Text(
                                 "Ходит: ${player.name}",
                                 color = TextDark,
@@ -207,7 +212,6 @@ fun GameScreen(
                         }
                     }
 
-                    // Подсказка внизу под ответами
                     if (player != null && player.hints > 0) {
                         Spacer(Modifier.height(12.dp))
                         Box(
@@ -222,8 +226,8 @@ fun GameScreen(
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 Text(
-                                    "ПОДСКАЗКА",
-                                    color = TextDark,
+                                    "ПОДСКАЗКА 50/50",
+                                    color = TextDark.copy(alpha = 0.7f),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = FontFamily.SansSerif,
@@ -671,25 +675,26 @@ private fun HintButton(
         label = "hintScale"
     )
 
-    Box(
+    Card(
         modifier = Modifier
             .fillMaxWidth(0.5f)
-            .height(46.dp)
+            .height(50.dp)
             .scale(if (enabled) scale else 1f)
-            .background(Color.Transparent, RoundedCornerShape(8.dp))
-            .border(
-                width = 2.dp,
-                color = if (enabled) TextDark else TextDark.copy(alpha = 0.4f),
-                shape = RoundedCornerShape(8.dp)
-            )
             .clickable(enabled = enabled) { onClick() },
-        contentAlignment = Alignment.Center
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = AccentGold.copy(alpha = 0.15f)
+        ),
+        border = BorderStroke(2.dp, AccentGoldDark),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Row(
+            modifier = Modifier.fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.Center
         ) {
             Text("💡", fontSize = 18.sp)
+            Spacer(Modifier.width(6.dp))
             Text(
                 "$hints",
                 color = TextDark,

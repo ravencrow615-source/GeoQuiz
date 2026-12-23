@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModel
 
 data class PlayerState(
     val name: String,
-    val avatar: String,
+    val avatarRes: Int,
     val color: Long,
     var position: Int = 0,
     var hints: Int = 1,
@@ -77,7 +77,7 @@ class GameViewModel : ViewModel() {
         "Сомнительно, но окей"
     )
 
-    fun startGame(playerNames: List<String>, playerAvatars: List<String>) {
+    fun startGame(playerNames: List<String>, playerAvatars: List<Int>) {
         players.clear()
         val colors = listOf(
             0xFF4CAF50, 0xFFF44336, 0xFF2196F3, 0xFFFFC107
@@ -85,7 +85,7 @@ class GameViewModel : ViewModel() {
         playerNames.forEachIndexed { i, name ->
             players.add(PlayerState(
                 name = name,
-                avatar = playerAvatars.getOrElse(i) { "🦊" },
+                avatarRes = playerAvatars.getOrElse(i) { R.drawable.avatar1 },
                 color = colors[i]
             ))
         }
@@ -248,5 +248,7 @@ class GameViewModel : ViewModel() {
 
     fun clearSkipMessage() { skipMessage = null }
 
-    fun restart() { startGame(players.map { it.name }, players.map { it.avatar }) }
+    fun restart() {
+        startGame(players.map { it.name }, players.map { it.avatarRes })
+    }
 }

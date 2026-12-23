@@ -1,7 +1,9 @@
 package com.example.quiz.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -12,11 +14,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.quiz.R
 
 private val SeaBg = Color(0xFFE8F4F8)
 private val CardBg = Color(0xFFFFFFFF)
@@ -29,14 +34,23 @@ private val LightBlue = Color(0xFFD6EAF2)
 @Composable
 fun PlayersScreen(
     onBack: () -> Unit,
-    onStartGame: (List<String>, List<String>) -> Unit
+    onStartGame: (List<String>, List<Int>) -> Unit
 ) {
     var count by remember { mutableStateOf(2) }
     val names = remember { mutableStateListOf("", "", "", "") }
-    val avatars = remember { mutableStateListOf("🦊", "🐻", "🐼", "🦁") }
+    val avatars = remember { mutableStateListOf(R.drawable.avatar1, R.drawable.avatar2, R.drawable.avatar3, R.drawable.avatar4) }
 
-    val animalChoices = listOf(
-        "🦊", "🐻", "🐼", "🦁", "🐸", "🐱", "🐶", "🦉", "🦄", "🐺", "🐯", "🐨"
+    val avatarList = listOf(
+        R.drawable.avatar1,
+        R.drawable.avatar2,
+        R.drawable.avatar3,
+        R.drawable.avatar4,
+        R.drawable.avatar5,
+        R.drawable.avatar6,
+        R.drawable.avatar7,
+        R.drawable.avatar8,
+        R.drawable.avatar9,
+        R.drawable.avatar10
     )
 
     Column(
@@ -107,7 +121,6 @@ fun PlayersScreen(
                 )
             )
 
-            // Выбор аватарки
             Spacer(Modifier.height(6.dp))
             Text(
                 "Аватарка игрока ${i + 1}:",
@@ -115,51 +128,37 @@ fun PlayersScreen(
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(6.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                animalChoices.take(6).forEach { emoji ->
-                    val selected = avatars[i] == emoji
-                    Box(
-                        modifier = Modifier
-                            .size(46.dp)
-                            .background(
-                                if (selected) AccentGold else CardBg,
-                                RoundedCornerShape(10.dp)
-                            )
-                            .clickable { avatars[i] = emoji },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(emoji, fontSize = 24.sp)
+            // Сетка 5×2
+            avatarList.chunked(5).forEach { rowItems ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    rowItems.forEach { resId ->
+                        val selected = avatars[i] == resId
+                        Image(
+                            painter = painterResource(id = resId),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(1f)
+                                .background(CardBg, RoundedCornerShape(10.dp))
+                                .border(
+                                    width = if (selected) 3.dp else 1.dp,
+                                    color = if (selected) AccentGold else TextDark.copy(alpha = 0.3f),
+                                    shape = RoundedCornerShape(10.dp)
+                                )
+                                .clickable { avatars[i] = resId }
+                        )
                     }
                 }
-            }
-            Spacer(Modifier.height(4.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                animalChoices.drop(6).forEach { emoji ->
-                    val selected = avatars[i] == emoji
-                    Box(
-                        modifier = Modifier
-                            .size(46.dp)
-                            .background(
-                                if (selected) AccentGold else CardBg,
-                                RoundedCornerShape(10.dp)
-                            )
-                            .clickable { avatars[i] = emoji },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(emoji, fontSize = 24.sp)
-                    }
-                }
+                Spacer(Modifier.height(6.dp))
             }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
         }
 
         Spacer(Modifier.height(12.dp))
@@ -169,8 +168,8 @@ fun PlayersScreen(
                 val nameList = (0 until count).map { i ->
                     names[i].ifBlank { "Игрок ${i + 1}" }
                 }
-                val avatarList = (0 until count).map { i -> avatars[i] }
-                onStartGame(nameList, avatarList)
+                val avatarIds = (0 until count).map { i -> avatars[i] }
+                onStartGame(nameList, avatarIds)
             },
             modifier = Modifier.fillMaxWidth().height(60.dp),
             shape = RoundedCornerShape(4.dp),

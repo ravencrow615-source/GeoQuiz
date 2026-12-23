@@ -102,9 +102,9 @@ fun GameScreen(
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
-                                    .size(56.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .border(3.dp, Color(player.color), RoundedCornerShape(10.dp))
+                                    .size(80.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .border(3.dp, Color(player.color), RoundedCornerShape(14.dp))
                             )
                             Spacer(Modifier.width(12.dp))
                             Text(
@@ -667,9 +667,9 @@ private fun HintButton(
     val infinite = rememberInfiniteTransition(label = "hintPulse")
     val scale by infinite.animateFloat(
         initialValue = 1f,
-        targetValue = 1.08f,
+        targetValue = 1.04f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 700, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 1400, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "hintScale"
@@ -677,7 +677,7 @@ private fun HintButton(
 
     Box(
         modifier = Modifier
-            .fillMaxWidth(0.5f)
+            .width(172.dp)
             .height(50.dp)
             .scale(if (enabled) scale else 1f)
             .background(

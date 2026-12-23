@@ -5,7 +5,6 @@ import androidx.compose.animation.core.*
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,18 +17,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,8 +34,6 @@ import com.example.quiz.GameViewModel
 import com.example.quiz.R
 import com.example.quiz.geographyQuestions
 import kotlinx.coroutines.delay
-import kotlin.math.cos
-import kotlin.math.sin
 
 private val SeaBg = Color(0xFFE8F4F8)
 private val CardBg = Color(0xFFFFFFFF)
@@ -52,7 +44,6 @@ private val AccentBlue = Color(0xFF1E88E5)
 private val LightBlue = Color(0xFFD6EAF2)
 private val CorrectColor = Color(0xFF4CAF50)
 private val WrongColor = Color(0xFFE53935)
-private val HintGrey = Color(0xFF607D8B)
 
 @Composable
 fun GameScreen(
@@ -117,14 +108,6 @@ fun GameScreen(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp,
                                 fontFamily = FontFamily.SansSerif
-                            )
-                        }
-
-                        if (player.hints > 0) {
-                            HintButton(
-                                hints = player.hints,
-                                enabled = vm.showQuestion && !vm.showAnswerResult && vm.hiddenOptions.isEmpty(),
-                                onClick = { vm.useHint() }
                             )
                         }
                     }
@@ -224,6 +207,32 @@ fun GameScreen(
                         }
                     }
 
+                    // Подсказка внизу под ответами
+                    if (player != null && player.hints > 0) {
+                        Spacer(Modifier.height(12.dp))
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                HintButton(
+                                    hints = player.hints,
+                                    enabled = !vm.showAnswerResult && vm.hiddenOptions.isEmpty(),
+                                    onClick = { vm.useHint() }
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    "ПОДСКАЗКА",
+                                    color = TextDark,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = FontFamily.SansSerif,
+                                    letterSpacing = 2.sp
+                                )
+                            }
+                        }
+                    }
+
                 } else {
                     Spacer(Modifier.weight(1f))
 
@@ -280,7 +289,6 @@ fun GameScreen(
 
                 LaunchedEffect(vm.showRollResult) {
                     if (vm.showRollResult) {
-                        // Фаза 1: кубик крутится — 1 сек
                         dicePhase = true
                         val start = System.currentTimeMillis()
                         while (System.currentTimeMillis() - start < 1000) {
@@ -290,16 +298,12 @@ fun GameScreen(
                         spinValue = vm.dice ?: 1
                         dicePhase = false
 
-                        // Фаза 2: рулетка стран — 0.8 сек
                         val start2 = System.currentTimeMillis()
                         while (System.currentTimeMillis() - start2 < 800) {
                             spinCountry = geographyQuestions.random().country
                             delay(60)
                         }
-
-                        // Фаза 3: показ результата — 1.4 сек
-                        delay(1400)
-                        vm.confirmRollResult()
+                        spinCountry = q.country
                     }
                 }
 
@@ -367,6 +371,26 @@ fun GameScreen(
                                     fontWeight = FontWeight.Black,
                                     fontSize = 20.sp
                                 )
+                                Spacer(Modifier.height(24.dp))
+                                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                                    Button(
+                                        onClick = { vm.confirmRollResult() },
+                                        shape = RoundedCornerShape(4.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = TextDark,
+                                            contentColor = AccentGold
+                                        ),
+                                        border = BorderStroke(2.dp, AccentGold),
+                                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                                    ) {
+                                        Text(
+                                            "OK",
+                                            fontWeight = FontWeight.Black,
+                                            fontFamily = FontFamily.SansSerif,
+                                            fontSize = 16.sp
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -639,7 +663,7 @@ private fun HintButton(
     val infinite = rememberInfiniteTransition(label = "hintPulse")
     val scale by infinite.animateFloat(
         initialValue = 1f,
-        targetValue = 1.1f,
+        targetValue = 1.08f,
         animationSpec = infiniteRepeatable(
             animation = tween(durationMillis = 700, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
@@ -649,82 +673,30 @@ private fun HintButton(
 
     Box(
         modifier = Modifier
-            .size(86.dp)
-            .scale(if (enabled) scale else 1f),
+            .fillMaxWidth(0.5f)
+            .height(46.dp)
+            .scale(if (enabled) scale else 1f)
+            .background(Color.Transparent, RoundedCornerShape(8.dp))
+            .border(
+                width = 2.dp,
+                color = if (enabled) TextDark else TextDark.copy(alpha = 0.4f),
+                shape = RoundedCornerShape(8.dp)
+            )
+            .clickable(enabled = enabled) { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(58.dp)
-                .background(if (enabled) HintGrey else HintGrey.copy(alpha = 0.4f), CircleShape)
-                .border(2.dp, TextDark, CircleShape)
-                .clickable(enabled = enabled) { onClick() },
-            contentAlignment = Alignment.Center
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text("💡", fontSize = 18.sp)
-                Text(
-                    "$hints",
-                    color = Color.White,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 18.sp,
-                    fontFamily = FontFamily.SansSerif
-                )
-            }
-        }
-
-        CurvedText(
-            text = "ПОДСКАЗКА",
-            modifier = Modifier
-                .size(86.dp)
-                .offset(y = 16.dp)
-        )
-    }
-}
-
-@Composable
-private fun CurvedText(
-    text: String,
-    modifier: Modifier = Modifier
-) {
-    val textMeasurer = rememberTextMeasurer()
-    val style = TextStyle(
-        color = TextDark,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
-        fontFamily = FontFamily.Serif
-    )
-
-    Canvas(modifier = modifier) {
-        val radius = size.width * 0.44f
-        val cx = size.width / 2f
-        val cy = size.height / 2f
-        val totalAngle = 140f
-        val startAngle = 90f - totalAngle / 2f
-        val step = totalAngle / (text.length - 1).coerceAtLeast(1)
-
-        text.forEachIndexed { index, ch ->
-            val angleDeg = startAngle + step * index
-            val angleRad = Math.toRadians(angleDeg.toDouble())
-            val x = cx + cos(angleRad).toFloat() * radius
-            val y = cy + sin(angleRad).toFloat() * radius
-
-            val layout = textMeasurer.measure(ch.toString(), style)
-            val w = layout.size.width.toFloat()
-            val h = layout.size.height.toFloat()
-
-            rotate(
-                degrees = angleDeg.toFloat() - 90f,
-                pivot = Offset(x, y)
-            ) {
-                drawText(
-                    textLayoutResult = layout,
-                    topLeft = Offset(x - w / 2f, y - h / 2f)
-                )
-            }
+            Text("💡", fontSize = 18.sp)
+            Text(
+                "$hints",
+                color = TextDark,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 18.sp,
+                fontFamily = FontFamily.SansSerif
+            )
         }
     }
 }

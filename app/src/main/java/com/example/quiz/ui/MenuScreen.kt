@@ -112,7 +112,7 @@ fun MenuScreen(
         Spacer(Modifier.height(16.dp))
 
         Text(
-            "v.1.31\nravencrow615@gmail.com",
+            "v. 1.18\nravencrow615@gmail.com",
             color = TextDark.copy(alpha = 0.5f),
             fontSize = 12.sp,
             textAlign = TextAlign.Center,
@@ -149,7 +149,10 @@ private fun GameButton(
     }
 
     Button(
-        onClick = onClick,
+        onClick = {
+            Sounds.playClick()
+            onClick()
+        },
         modifier = Modifier
             .fillMaxWidth()
             .height(64.dp),

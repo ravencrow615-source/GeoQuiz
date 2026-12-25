@@ -10,6 +10,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import com.example.quiz.ui.GameScreen
 import com.example.quiz.ui.HowToPlayScreen
 import com.example.quiz.ui.MenuScreen
@@ -47,16 +48,25 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onPause() {
+        super.onPause()
+        Sounds.pauseMusic()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Sounds.resumeMusic()
+    }
 }
 
 @Composable
 fun AppNav(onExit: () -> Unit) {
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
     var screen by remember { mutableStateOf(Screen.MENU) }
     var playerNames by remember { mutableStateOf(listOf<String>()) }
     var playerAvatars by remember { mutableStateOf(listOf<Int>()) }
 
-    // Фоновая музыка запускается один раз и играет всегда (меню + игра)
     LaunchedEffect(Unit) {
         Sounds.startMusic(context)
     }

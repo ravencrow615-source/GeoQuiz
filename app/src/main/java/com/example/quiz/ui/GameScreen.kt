@@ -401,6 +401,14 @@ fun GameScreen(
                 }
             }
 
+            if (vm.showMapAnimation) {
+                CountryMapScreen(
+                    countryName = "Польша",
+                    countryMapRes = R.drawable.poland_map,
+                    onFinished = { vm.confirmMapAnimation() }
+                )
+            }
+
             if (vm.showAnswerResult) {
                 Dialog(
                     onDismissRequest = { },

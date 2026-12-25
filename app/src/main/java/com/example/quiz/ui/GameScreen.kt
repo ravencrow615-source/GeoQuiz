@@ -74,6 +74,14 @@ fun GameScreen(
         }
     }
 
+    // Звук ответа
+    LaunchedEffect(vm.showAnswerResult) {
+        if (vm.showAnswerResult) {
+            if (vm.lastAnswerCorrect) Sounds.playCorrect()
+            else Sounds.playWrong()
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize().background(SeaBg)) {
         Image(
             painter = painterResource(id = R.drawable.map_bg),
@@ -170,7 +178,10 @@ fun GameScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(58.dp)
-                                    .clickable(enabled = !vm.showAnswerResult) { vm.answer(i) },
+                                    .clickable(enabled = !vm.showAnswerResult) {
+                                        Sounds.playClick()
+                                        vm.answer(i)
+                                    },
                                 shape = RoundedCornerShape(14.dp),
                                 border = BorderStroke(2.dp, TextDark),
                                 colors = CardDefaults.cardColors(containerColor = bgColor)
@@ -222,7 +233,10 @@ fun GameScreen(
                                 HintButton(
                                     hints = player.hints,
                                     enabled = !vm.showAnswerResult && vm.hiddenOptions.isEmpty(),
-                                    onClick = { vm.useHint() }
+                                    onClick = {
+                                        Sounds.playClick()
+                                        vm.useHint()
+                                    }
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 Text(
@@ -241,7 +255,10 @@ fun GameScreen(
                     Spacer(Modifier.weight(1f))
 
                     Button(
-                        onClick = { vm.rollDice() },
+                        onClick = {
+                            Sounds.playClick()
+                            vm.rollDice()
+                        },
                         modifier = Modifier
                             .width(260.dp)
                             .height(64.dp)
@@ -378,7 +395,10 @@ fun GameScreen(
                                 Spacer(Modifier.height(24.dp))
                                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                                     Button(
-                                        onClick = { vm.confirmRollResult() },
+                                        onClick = {
+                                            Sounds.playClick()
+                                            vm.confirmRollResult()
+                                        },
                                         shape = RoundedCornerShape(4.dp),
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = TextDark,
@@ -444,7 +464,10 @@ fun GameScreen(
                             Spacer(Modifier.height(24.dp))
                             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                                 Button(
-                                    onClick = { vm.confirmAnswerResult() },
+                                    onClick = {
+                                        Sounds.playClick()
+                                        vm.confirmAnswerResult()
+                                    },
                                     shape = RoundedCornerShape(4.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = TextDark,
@@ -469,7 +492,10 @@ fun GameScreen(
 
         if (vm.finished && vm.winner != null) {
             var winVisible by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) { winVisible = true }
+            LaunchedEffect(Unit) {
+                winVisible = true
+                Sounds.playWin()
+            }
 
             Box(
                 modifier = Modifier
@@ -523,6 +549,7 @@ fun GameScreen(
                         Spacer(Modifier.height(40.dp))
                         Button(
                             onClick = {
+                                Sounds.playClick()
                                 vm.resetAll()
                                 onExitToMenu()
                             },
@@ -606,7 +633,10 @@ fun GameScreen(
                         )
                         Spacer(Modifier.height(32.dp))
                         Button(
-                            onClick = { vm.dismissIntro() },
+                            onClick = {
+                                Sounds.playClick()
+                                vm.dismissIntro()
+                            },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(58.dp),
@@ -639,7 +669,10 @@ fun GameScreen(
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { vm.clearSkipMessage() },
+                        .clickable {
+                            Sounds.playClick()
+                            vm.clearSkipMessage()
+                        },
                     shape = RoundedCornerShape(4.dp),
                     colors = CardDefaults.cardColors(containerColor = WrongColor),
                     border = BorderStroke(3.dp, TextDark),
@@ -697,7 +730,9 @@ private fun HintButton(
                 color = if (enabled) AccentGoldDark else TextDark.copy(alpha = 0.4f),
                 shape = RoundedCornerShape(12.dp)
             )
-            .clickable(enabled = enabled) { onClick() },
+            .clickable(enabled = enabled) {
+                onClick()
+            },
         contentAlignment = Alignment.Center
     ) {
         Row(

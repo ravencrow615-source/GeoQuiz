@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -58,7 +57,7 @@ fun HowToPlayScreen(onBack: () -> Unit) {
                 HowStep("🌍", "Отвечай на вопрос", "На каждой клетке — вопрос о стране. На ответ даётся 15 секунд.")
                 HowStep("✅", "Правильный ответ", "Ход переходит следующему игроку.")
                 HowStep("❌", "Неправильный ответ", "Ты пропускаешь следующий ход.")
-                HowStep("💡", "Подсказка", "У каждого игрока есть 1 подсказка 50/50. Кнопка в правом верхнем углу.")
+                HowStep("💡", "Подсказка", "У каждого игрока есть 1 подсказка 50/50.")
                 HowStep("🏆", "Победа", "Побеждает тот, кто первым дойдёт до 195-й клетки.")
             }
         }
@@ -66,7 +65,10 @@ fun HowToPlayScreen(onBack: () -> Unit) {
         Spacer(Modifier.height(16.dp))
 
         OutlinedButton(
-            onClick = onBack,
+            onClick = {
+                Sounds.playClick()
+                onBack()
+            },
             modifier = Modifier.fillMaxWidth().height(56.dp),
             shape = RoundedCornerShape(4.dp),
             border = BorderStroke(2.dp, TextDark.copy(alpha = 0.5f))

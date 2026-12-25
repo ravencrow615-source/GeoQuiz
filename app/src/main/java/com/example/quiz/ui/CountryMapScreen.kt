@@ -34,13 +34,22 @@ fun CountryMapScreen(
     var showCountryMap by remember { mutableStateOf(false) }
     var showLabel by remember { mutableStateOf(false) }
 
-    val zoom = remember { Animatable(1f) }
+    val europeZoom = remember { Animatable(1f) }
+    val countryZoom = remember { Animatable(1f) }
 
     LaunchedEffect(Unit) {
-        delay(400)
-        zoom.animateTo(1.4f, tween(800))
+        // Фаза 1: карта Европы увеличивается в 4 раза
+        delay(200)
+        europeZoom.animateTo(4f, tween(1200))
+
+        // Фаза 2: плавный переход на карту страны
         showCountryMap = true
-        delay(500)
+
+        // Фаза 3: карта страны увеличивается в 4 раза
+        delay(200)
+        countryZoom.animateTo(4f, tween(1200))
+
+        // Фаза 4: подпись
         showLabel = true
         delay(1500)
         onFinished()
@@ -52,7 +61,11 @@ fun CountryMapScreen(
             .background(SeaBg),
         contentAlignment = Alignment.Center
     ) {
-        Crossfade(targetState = showCountryMap, label = "mapCrossfade") { isCountry ->
+        Crossfade(
+            targetState = showCountryMap,
+            animationSpec = tween(durationMillis = 900),
+            label = "mapCrossfade"
+        ) { isCountry ->
             if (!isCountry) {
                 Image(
                     painter = painterResource(id = R.drawable.europe_map),
@@ -61,8 +74,8 @@ fun CountryMapScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
-                            scaleX = zoom.value
-                            scaleY = zoom.value
+                            scaleX = europeZoom.value
+                            scaleY = europeZoom.value
                         }
                 )
             } else {
@@ -73,6 +86,10 @@ fun CountryMapScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(24.dp)
+                        .graphicsLayer {
+                            scaleX = countryZoom.value
+                            scaleY = countryZoom.value
+                        }
                 )
             }
         }

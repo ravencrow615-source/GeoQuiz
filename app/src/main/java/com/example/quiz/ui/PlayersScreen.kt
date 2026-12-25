@@ -77,7 +77,10 @@ fun PlayersScreen(
             for (n in 1..4) {
                 val selected = count == n
                 Button(
-                    onClick = { count = n },
+                    onClick = {
+                        Sounds.playClick()
+                        count = n
+                    },
                     modifier = Modifier.size(60.dp),
                     shape = RoundedCornerShape(4.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -130,7 +133,6 @@ fun PlayersScreen(
             )
             Spacer(Modifier.height(6.dp))
 
-            // Сетка 5×2
             avatarList.chunked(5).forEach { rowItems ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -151,7 +153,10 @@ fun PlayersScreen(
                                     color = if (selected) AccentGold else TextDark.copy(alpha = 0.3f),
                                     shape = RoundedCornerShape(10.dp)
                                 )
-                                .clickable { avatars[i] = resId }
+                                .clickable {
+                                    Sounds.playClick()
+                                    avatars[i] = resId
+                                }
                         )
                     }
                 }
@@ -165,6 +170,7 @@ fun PlayersScreen(
 
         Button(
             onClick = {
+                Sounds.playClick()
                 val nameList = (0 until count).map { i ->
                     names[i].ifBlank { "Игрок ${i + 1}" }
                 }
@@ -190,7 +196,10 @@ fun PlayersScreen(
         Spacer(Modifier.height(16.dp))
 
         OutlinedButton(
-            onClick = onBack,
+            onClick = {
+                Sounds.playClick()
+                onBack()
+            },
             modifier = Modifier.fillMaxWidth().height(56.dp),
             shape = RoundedCornerShape(4.dp),
             border = BorderStroke(2.dp, TextDark.copy(alpha = 0.5f))

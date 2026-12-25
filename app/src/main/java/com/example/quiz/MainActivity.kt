@@ -14,6 +14,7 @@ import com.example.quiz.ui.GameScreen
 import com.example.quiz.ui.HowToPlayScreen
 import com.example.quiz.ui.MenuScreen
 import com.example.quiz.ui.PlayersScreen
+import com.example.quiz.ui.Sounds
 
 private val SeaColorScheme = lightColorScheme(
     primary = Color(0xFFF29F05),
@@ -33,6 +34,8 @@ enum class Screen { MENU, HOW_TO_PLAY, PLAYERS, GAME }
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Sounds.init(applicationContext)
+
         setContent {
             MaterialTheme(colorScheme = SeaColorScheme) {
                 Surface(
@@ -48,9 +51,15 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AppNav(onExit: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     var screen by remember { mutableStateOf(Screen.MENU) }
     var playerNames by remember { mutableStateOf(listOf<String>()) }
     var playerAvatars by remember { mutableStateOf(listOf<Int>()) }
+
+    // Фоновая музыка запускается один раз и играет всегда (меню + игра)
+    LaunchedEffect(Unit) {
+        Sounds.startMusic(context)
+    }
 
     when (screen) {
         Screen.MENU -> MenuScreen(

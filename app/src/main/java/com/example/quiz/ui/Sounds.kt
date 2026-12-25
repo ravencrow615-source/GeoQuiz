@@ -49,6 +49,12 @@ object Sounds {
         }
     }
 
+    fun stopWin() {
+        winPlayer?.stop()
+        winPlayer?.release()
+        winPlayer = null
+    }
+
     fun startMusic(context: Context) {
         if (musicPlayer != null) return
         musicPlayer = MediaPlayer.create(context, R.raw.music)?.apply {

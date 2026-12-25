@@ -13,6 +13,7 @@ object Sounds {
     private var wrongId = 0
     private var winId = 0
     private var musicPlayer: MediaPlayer? = null
+    private var winPlayer: MediaPlayer? = null
     private var initialized = false
 
     fun init(context: Context) {
@@ -38,15 +39,34 @@ object Sounds {
     fun playClick() { soundPool?.play(clickId, 1f, 1f, 1, 0, 1f) }
     fun playCorrect() { soundPool?.play(correctId, 1f, 1f, 1, 0, 1f) }
     fun playWrong() { soundPool?.play(wrongId, 1f, 1f, 1, 0, 1f) }
-    fun playWin() { soundPool?.play(winId, 1f, 1f, 1, 0, 1f) }
+
+    fun playWin(context: Context) {
+        winPlayer?.release()
+        winPlayer = MediaPlayer.create(context, R.raw.win)?.apply {
+            setVolume(1f, 1f)
+            start()
+            setOnCompletionListener { it.release() }
+        }
+    }
 
     fun startMusic(context: Context) {
         if (musicPlayer != null) return
         musicPlayer = MediaPlayer.create(context, R.raw.music)?.apply {
-            isLooping = true
             setVolume(0.4f, 0.4f)
+            setOnCompletionListener { mp ->
+                mp.seekTo(0)
+                mp.start()
+            }
             start()
         }
+    }
+
+    fun pauseMusic() {
+        musicPlayer?.takeIf { it.isPlaying }?.pause()
+    }
+
+    fun resumeMusic() {
+        musicPlayer?.takeIf { !it.isPlaying }?.start()
     }
 
     fun stopMusic() {

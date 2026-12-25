@@ -76,7 +76,6 @@ fun GameScreen(
         }
     }
 
-    // Звук ответа
     LaunchedEffect(vm.showAnswerResult) {
         if (vm.showAnswerResult) {
             if (vm.lastAnswerCorrect) Sounds.playCorrect()
@@ -552,6 +551,7 @@ fun GameScreen(
                         Button(
                             onClick = {
                                 Sounds.playClick()
+                                Sounds.stopWin()
                                 vm.resetAll()
                                 onExitToMenu()
                             },

@@ -42,6 +42,8 @@ class GameViewModel : ViewModel() {
 
     var showRollResult by mutableStateOf(false)
         private set
+    var showMapAnimation by mutableStateOf(false)
+        private set
     var showAnswerResult by mutableStateOf(false)
         private set
     var lastAnswerCorrect by mutableStateOf(false)
@@ -100,6 +102,7 @@ class GameViewModel : ViewModel() {
         timerLeft = 15
         hiddenOptions = emptyList()
         showRollResult = false
+        showMapAnimation = false
         showAnswerResult = false
         lastAnswerCorrect = false
         lastAnswerIndex = null
@@ -121,6 +124,7 @@ class GameViewModel : ViewModel() {
         timerLeft = 15
         hiddenOptions = emptyList()
         showRollResult = false
+        showMapAnimation = false
         showAnswerResult = false
         lastAnswerCorrect = false
         lastAnswerIndex = null
@@ -165,6 +169,11 @@ class GameViewModel : ViewModel() {
 
     fun confirmRollResult() {
         showRollResult = false
+        showMapAnimation = true
+    }
+
+    fun confirmMapAnimation() {
+        showMapAnimation = false
         showQuestion = true
         timerLeft = 15
         hiddenOptions = emptyList()
@@ -220,6 +229,7 @@ class GameViewModel : ViewModel() {
     private fun nextTurn() {
         showQuestion = false
         showRollResult = false
+        showMapAnimation = false
         currentQuestion = null
         dice = null
         hiddenOptions = emptyList()

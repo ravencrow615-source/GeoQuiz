@@ -52,6 +52,7 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         Sounds.pauseMusic()
+        Sounds.stopWin()
     }
 
     override fun onResume() {

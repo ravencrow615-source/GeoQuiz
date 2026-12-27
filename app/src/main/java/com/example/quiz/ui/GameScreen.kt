@@ -34,7 +34,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.quiz.GameViewModel
 import com.example.quiz.R
-import com.example.quiz.geographyQuestions
 import kotlinx.coroutines.delay
 
 private val SeaBg = Color(0xFFE8F4F8)
@@ -107,6 +106,7 @@ fun GameScreen(
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                // Аватарка + имя
                 if (player != null) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -132,7 +132,34 @@ fun GameScreen(
                     }
                 }
 
-                // Окно кубика — ниже аватарки
+                // Кнопка «Бросить» под аватаркой
+                if (!vm.showRollResult && !vm.showDiceResult && !vm.showQuestion && !vm.isMoving && !vm.showAttention) {
+                    Button(
+                        onClick = {
+                            Sounds.playClick()
+                            vm.rollDice()
+                        },
+                        modifier = Modifier
+                            .width(180.dp)
+                            .height(64.dp),
+                        shape = RoundedCornerShape(4.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = TextDark,
+                            contentColor = AccentGold
+                        ),
+                        border = BorderStroke(3.dp, AccentGold),
+                        elevation = ButtonDefaults.buttonElevation(8.dp)
+                    ) {
+                        Text(
+                            "🎲 Бросить",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Black,
+                            fontFamily = FontFamily.SansSerif
+                        )
+                    }
+                }
+
+                // Окно кубика (1 сек)
                 if (vm.showRollResult) {
                     var dicePhase by remember { mutableStateOf(true) }
                     var spinValue by remember { mutableStateOf((1..6).random()) }
@@ -176,8 +203,7 @@ fun GameScreen(
                         shape = RoundedCornerShape(8.dp),
                         color = CardBg,
                         border = BorderStroke(3.dp, TextDark),
-                        shadowElevation = 12.dp,
-                        modifier = Modifier.padding(top = 8.dp)
+                        shadowElevation = 12.dp
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -217,7 +243,7 @@ fun GameScreen(
                     }
                 }
 
-                // «На кубике выпало X» держится 1.5 сек, потом «Внимание! Вопрос!»
+                // «На кубике выпало X» держится 1.5 сек
                 if (vm.showDiceResult) {
                     LaunchedEffect(Unit) {
                         delay(1500)
@@ -228,8 +254,7 @@ fun GameScreen(
                         shape = RoundedCornerShape(8.dp),
                         color = CardBg,
                         border = BorderStroke(3.dp, TextDark),
-                        shadowElevation = 12.dp,
-                        modifier = Modifier.padding(top = 8.dp)
+                        shadowElevation = 12.dp
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -381,30 +406,6 @@ fun GameScreen(
                                 )
                             }
                         }
-                    }
-                } else if (!vm.showRollResult && !vm.showDiceResult && !vm.showQuestion) {
-                    Button(
-                        onClick = {
-                            Sounds.playClick()
-                            vm.rollDice()
-                        },
-                        modifier = Modifier
-                            .width(180.dp)
-                            .height(64.dp),
-                        shape = RoundedCornerShape(4.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = TextDark,
-                            contentColor = AccentGold
-                        ),
-                        border = BorderStroke(3.dp, AccentGold),
-                        elevation = ButtonDefaults.buttonElevation(8.dp)
-                    ) {
-                        Text(
-                            "🎲 Бросить",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.SansSerif
-                        )
                     }
                 }
             }

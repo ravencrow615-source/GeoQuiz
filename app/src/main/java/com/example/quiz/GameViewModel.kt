@@ -194,29 +194,31 @@ class GameViewModel : ViewModel() {
 
     fun hideDiceResult() {
         showDiceResult = false
-        showAttention = true
+        // дальше фишка едет, затем attention
     }
 
     fun hideAttention() {
         showAttention = false
+        showQuestion = true
+        timerLeft = 15
+        hiddenOptions = emptyList()
+
+        val country = geographyQuestions.getOrNull(currentCell)?.country ?: ""
+        val base = geographyQuestions.random()
+        val indexed = base.options.mapIndexed { idx, opt -> idx to opt }.shuffled()
+        val newCorrect = indexed.indexOfFirst { it.first == base.correctIndex }
+        val shuffledQuestion = base.copy(
+            country = country,
+            options = indexed.map { it.second },
+            correctIndex = newCorrect
+        )
+        currentQuestion = shuffledQuestion
     }
 
     fun onMoveFinished() {
         if (isMoving) {
             isMoving = false
-            val country = geographyQuestions.getOrNull(currentCell)?.country ?: ""
-            val base = geographyQuestions.random()
-            val indexed = base.options.mapIndexed { idx, opt -> idx to opt }.shuffled()
-            val newCorrect = indexed.indexOfFirst { it.first == base.correctIndex }
-            val shuffledQuestion = base.copy(
-                country = country,
-                options = indexed.map { it.second },
-                correctIndex = newCorrect
-            )
-            currentQuestion = shuffledQuestion
-            showQuestion = true
-            timerLeft = 15
-            hiddenOptions = emptyList()
+            showAttention = true
         }
     }
 

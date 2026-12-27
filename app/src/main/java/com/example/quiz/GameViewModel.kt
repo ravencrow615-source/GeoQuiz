@@ -20,7 +20,6 @@ data class PlayerState(
 class GameViewModel : ViewModel() {
 
     val players = mutableStateListOf<PlayerState>()
-
     val routePoints: List<Offset> = testRoutePoints
 
     var currentPlayerIndex by mutableStateOf(0)
@@ -46,6 +45,10 @@ class GameViewModel : ViewModel() {
 
     var showRollResult by mutableStateOf(false)
         private set
+    var showDiceResult by mutableStateOf(false)
+        private set
+    var showAttention by mutableStateOf(false)
+        private set
     var showAnswerResult by mutableStateOf(false)
         private set
     var lastAnswerCorrect by mutableStateOf(false)
@@ -61,7 +64,7 @@ class GameViewModel : ViewModel() {
     var showIntro by mutableStateOf(true)
         private set
 
-    // ── Карта ─────────────────────────────────────────────────
+    // Карта
     var showMap by mutableStateOf(false)
         private set
     var mapZoomScale by mutableStateOf(1f)
@@ -98,10 +101,10 @@ class GameViewModel : ViewModel() {
     fun startGame(playerNames: List<String>, playerAvatars: List<Int>) {
         players.clear()
         val colors = listOf(
-            0xFF4CAF50, // зелёный
-            0xFF2196F3, // синий
-            0xFFFFC107, // жёлтый
-            0xFF9C27B0  // фиолетовый
+            0xFF4CAF50,
+            0xFF2196F3,
+            0xFFFFC107,
+            0xFF9C27B0
         ).shuffled()
         playerNames.forEachIndexed { i, name ->
             players.add(PlayerState(
@@ -121,6 +124,8 @@ class GameViewModel : ViewModel() {
         timerLeft = 15
         hiddenOptions = emptyList()
         showRollResult = false
+        showDiceResult = false
+        showAttention = false
         showAnswerResult = false
         lastAnswerCorrect = false
         lastAnswerIndex = null
@@ -148,6 +153,8 @@ class GameViewModel : ViewModel() {
         timerLeft = 15
         hiddenOptions = emptyList()
         showRollResult = false
+        showDiceResult = false
+        showAttention = false
         showAnswerResult = false
         lastAnswerCorrect = false
         lastAnswerIndex = null
@@ -174,7 +181,6 @@ class GameViewModel : ViewModel() {
         player.position = newPos
         currentCell = newPos
 
-        // Анимация движения
         isMoving = true
         moveFrom = currentCell - roll
         moveTo = currentCell
@@ -183,13 +189,21 @@ class GameViewModel : ViewModel() {
 
     fun confirmRollResult() {
         showRollResult = false
-        // карта остаётся, ждём окончания анимации
+        showDiceResult = true
+    }
+
+    fun hideDiceResult() {
+        showDiceResult = false
+        showAttention = true
+    }
+
+    fun hideAttention() {
+        showAttention = false
     }
 
     fun onMoveFinished() {
         if (isMoving) {
             isMoving = false
-            // после движения — вопрос
             val country = geographyQuestions.getOrNull(currentCell)?.country ?: ""
             val base = geographyQuestions.random()
             val indexed = base.options.mapIndexed { idx, opt -> idx to opt }.shuffled()
@@ -256,6 +270,8 @@ class GameViewModel : ViewModel() {
     private fun nextTurn() {
         showQuestion = false
         showRollResult = false
+        showDiceResult = false
+        showAttention = false
         currentQuestion = null
         dice = null
         hiddenOptions = emptyList()

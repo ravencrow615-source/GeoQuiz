@@ -4,7 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.ViewModel
+import com.example.quiz.ui.testRoutePoints
 
 data class PlayerState(
     val name: String,
@@ -18,6 +20,8 @@ data class PlayerState(
 class GameViewModel : ViewModel() {
 
     val players = mutableStateListOf<PlayerState>()
+
+    val routePoints: List<Offset> = testRoutePoints
 
     var currentPlayerIndex by mutableStateOf(0)
         private set
@@ -42,8 +46,6 @@ class GameViewModel : ViewModel() {
 
     var showRollResult by mutableStateOf(false)
         private set
-    var showMapAnimation by mutableStateOf(false)
-        private set
     var showAnswerResult by mutableStateOf(false)
         private set
     var lastAnswerCorrect by mutableStateOf(false)
@@ -59,8 +61,22 @@ class GameViewModel : ViewModel() {
     var showIntro by mutableStateOf(true)
         private set
 
+    // ── Карта ─────────────────────────────────────────────────
+    var showMap by mutableStateOf(false)
+        private set
+    var mapZoomScale by mutableStateOf(1f)
+        private set
+    var mapZoomOffset by mutableStateOf(Offset.Zero)
+        private set
+    var isMoving by mutableStateOf(false)
+        private set
+    var moveFrom by mutableStateOf(0)
+        private set
+    var moveTo by mutableStateOf(0)
+        private set
+
     val totalCells: Int
-        get() = geographyQuestions.size
+        get() = routePoints.size
 
     private val wrongMessages = listOf(
         "Садись! 2!",
@@ -82,7 +98,10 @@ class GameViewModel : ViewModel() {
     fun startGame(playerNames: List<String>, playerAvatars: List<Int>) {
         players.clear()
         val colors = listOf(
-            0xFF4CAF50, 0xFFF44336, 0xFF2196F3, 0xFFFFC107
+            0xFF4CAF50, // зелёный
+            0xFF2196F3, // синий
+            0xFFFFC107, // жёлтый
+            0xFF9C27B0  // фиолетовый
         ).shuffled()
         playerNames.forEachIndexed { i, name ->
             players.add(PlayerState(
@@ -102,13 +121,18 @@ class GameViewModel : ViewModel() {
         timerLeft = 15
         hiddenOptions = emptyList()
         showRollResult = false
-        showMapAnimation = false
         showAnswerResult = false
         lastAnswerCorrect = false
         lastAnswerIndex = null
         answerMessage = ""
         skipMessage = null
         showIntro = true
+        showMap = true
+        mapZoomScale = 1f
+        mapZoomOffset = Offset.Zero
+        isMoving = false
+        moveFrom = 0
+        moveTo = 0
     }
 
     fun resetAll() {
@@ -124,59 +148,62 @@ class GameViewModel : ViewModel() {
         timerLeft = 15
         hiddenOptions = emptyList()
         showRollResult = false
-        showMapAnimation = false
         showAnswerResult = false
         lastAnswerCorrect = false
         lastAnswerIndex = null
         answerMessage = ""
         skipMessage = null
         showIntro = true
+        showMap = true
+        mapZoomScale = 1f
+        mapZoomOffset = Offset.Zero
+        isMoving = false
+        moveFrom = 0
+        moveTo = 0
     }
 
     fun dismissIntro() { showIntro = false }
 
     fun rollDice() {
-        if (showQuestion || finished) return
+        if (showQuestion || finished || isMoving) return
         val roll = (1..6).random()
         dice = roll
         val player = players[currentPlayerIndex]
-        val newPos = player.position + roll
-
-        if (newPos >= totalCells - 1) {
-            player.position = totalCells - 1
-            finished = true
-            winner = player
-            winnerPhrase = winnerPhrases.random()
-            return
-        }
+        val newPos = (player.position + roll).coerceAtMost(totalCells - 1)
 
         player.position = newPos
-        currentCell = newPos + 1
+        currentCell = newPos
 
-        val country = geographyQuestions[newPos].country
-        val base = geographyQuestions.random()
-        val indexed = base.options.mapIndexed { idx, opt -> idx to opt }.shuffled()
-        val newCorrect = indexed.indexOfFirst { it.first == base.correctIndex }
-        val shuffledQuestion = base.copy(
-            country = country,
-            options = indexed.map { it.second },
-            correctIndex = newCorrect
-        )
-
-        currentQuestion = shuffledQuestion
+        // Анимация движения
+        isMoving = true
+        moveFrom = currentCell - roll
+        moveTo = currentCell
         showRollResult = true
     }
 
     fun confirmRollResult() {
         showRollResult = false
-        showMapAnimation = true
+        // карта остаётся, ждём окончания анимации
     }
 
-    fun confirmMapAnimation() {
-        showMapAnimation = false
-        showQuestion = true
-        timerLeft = 15
-        hiddenOptions = emptyList()
+    fun onMoveFinished() {
+        if (isMoving) {
+            isMoving = false
+            // после движения — вопрос
+            val country = geographyQuestions.getOrNull(currentCell)?.country ?: ""
+            val base = geographyQuestions.random()
+            val indexed = base.options.mapIndexed { idx, opt -> idx to opt }.shuffled()
+            val newCorrect = indexed.indexOfFirst { it.first == base.correctIndex }
+            val shuffledQuestion = base.copy(
+                country = country,
+                options = indexed.map { it.second },
+                correctIndex = newCorrect
+            )
+            currentQuestion = shuffledQuestion
+            showQuestion = true
+            timerLeft = 15
+            hiddenOptions = emptyList()
+        }
     }
 
     fun useHint() {
@@ -229,7 +256,6 @@ class GameViewModel : ViewModel() {
     private fun nextTurn() {
         showQuestion = false
         showRollResult = false
-        showMapAnimation = false
         currentQuestion = null
         dice = null
         hiddenOptions = emptyList()

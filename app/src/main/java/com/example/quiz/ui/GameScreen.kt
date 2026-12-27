@@ -106,7 +106,6 @@ fun GameScreen(
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Аватарка + имя
                 if (player != null) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -132,8 +131,7 @@ fun GameScreen(
                     }
                 }
 
-                // Кнопка «Бросить» под аватаркой
-                if (!vm.showRollResult && !vm.showDiceResult && !vm.showQuestion && !vm.isMoving && !vm.showAttention) {
+                if (!vm.showRollResult && !vm.showDiceResult && !vm.showQuestion && !vm.isMoving) {
                     Button(
                         onClick = {
                             Sounds.playClick()
@@ -159,7 +157,6 @@ fun GameScreen(
                     }
                 }
 
-                // Окно кубика (1 сек)
                 if (vm.showRollResult) {
                     var dicePhase by remember { mutableStateOf(true) }
                     var spinValue by remember { mutableStateOf((1..6).random()) }
@@ -243,7 +240,6 @@ fun GameScreen(
                     }
                 }
 
-                // «На кубике выпало X» держится 1.5 сек
                 if (vm.showDiceResult) {
                     LaunchedEffect(Unit) {
                         delay(1500)
@@ -467,43 +463,6 @@ fun GameScreen(
                             }
                         }
                     }
-                }
-            }
-        }
-
-        // «Внимание! Вопрос!» с затемнением
-        if (vm.showAttention) {
-            var visible by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) {
-                visible = true
-                delay(1500)
-                vm.hideAttention()
-            }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.6f)),
-                contentAlignment = Alignment.Center
-            ) {
-                AnimatedVisibility(
-                    visible = visible,
-                    enter = scaleIn(
-                        initialScale = 0.5f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessLow
-                        )
-                    ) + fadeIn(animationSpec = tween(300))
-                ) {
-                    Text(
-                        "Внимание! Вопрос!",
-                        color = AccentGold,
-                        fontSize = 40.sp,
-                        fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.Serif,
-                        textAlign = TextAlign.Center
-                    )
                 }
             }
         }

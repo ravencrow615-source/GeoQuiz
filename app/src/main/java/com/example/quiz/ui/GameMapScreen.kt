@@ -49,28 +49,34 @@ fun GameMapScreen(
                 delay(150)
             }
             onMoveFinished()
-        } else {
+        } else if (!isMoving) {
             animatedPos = playerPositions.getOrElse(currentPlayerIndex) { 0 }.toFloat()
         }
     }
 
-    // Зум по области от current-2 до current+8
-    LaunchedEffect(moveTo, isMoving) {
-        if (!isMoving && routePoints.isNotEmpty()) {
+    // Безопасный зум — только когда есть данные и to > from
+    LaunchedEffect(moveTo, isMoving, routePoints.size) {
+        if (!isMoving && routePoints.size > 10) {
             val from = (moveTo - 2).coerceAtLeast(0)
             val to = (moveTo + 8).coerceAtMost(routePoints.size - 1)
-            if (to > from) {
-                val minX = routePoints.subList(from, to + 1).minOf { it.x }
-                val maxX = routePoints.subList(from, to + 1).maxOf { it.x }
-                val minY = routePoints.subList(from, to + 1).minOf { it.y }
-                val maxY = routePoints.subList(from, to + 1).maxOf { it.y }
+            if (to > from + 1) {
+                val sub = routePoints.subList(from, to + 1)
+                val minX = sub.minOf { it.x }
+                val maxX = sub.maxOf { it.x }
+                val minY = sub.minOf { it.y }
+                val maxY = sub.maxOf { it.y }
 
                 val centerX = (minX + maxX) / 2f
                 val centerY = (minY + maxY) / 2f
 
-                val spanX = (maxX - minX).coerceAtLeast(300f)
-                val spanY = (maxY - minY).coerceAtLeast(300f)
-                val targetScale = (srcWidth / spanX).coerceAtMost(srcHeight / spanY).coerceAtMost(3f)
+                val spanX = (maxX - minX).coerceAtLeast(500f)
+                val spanY = (maxY - minY).coerceAtLeast(500f)
+
+                val targetScale = minOf(
+                    srcWidth / spanX,
+                    srcHeight / spanY,
+                    3f
+                ).coerceAtLeast(1f)
 
                 scale = targetScale
                 offset = Offset(
@@ -111,7 +117,6 @@ fun GameMapScreen(
                     translationY = offset.y
                 }
         ) {
-            // Точки маршрута
             routePoints.forEachIndexed { index, point ->
                 val px = point.x / srcWidth * size.width
                 val py = point.y / srcHeight * size.height
@@ -119,7 +124,6 @@ fun GameMapScreen(
                 drawCircle(PointColor, radius, Offset(px, py))
             }
 
-            // Фишки игроков (все, кроме анимируемой)
             playerPositions.forEachIndexed { idx, pos ->
                 if (pos < routePoints.size) {
                     val point = routePoints[pos]
@@ -130,7 +134,6 @@ fun GameMapScreen(
                 }
             }
 
-            // Анимируемая фишка + кольцо-цель
             if (isMoving && moveFrom != moveTo) {
                 val posIndex = animatedPos.toInt().coerceIn(0, routePoints.size - 1)
                 val point = routePoints[posIndex]
@@ -139,7 +142,6 @@ fun GameMapScreen(
                 val color = Color(playerColors.getOrElse(currentPlayerIndex) { 0xFF4CAF50 })
                 drawCircle(color, 22f, Offset(px, py))
 
-                // Кольцо-цель (круг без заливки) в точке moveTo
                 val target = routePoints[moveTo.coerceIn(0, routePoints.size - 1)]
                 val tx = target.x / srcWidth * size.width
                 val ty = target.y / srcHeight * size.height

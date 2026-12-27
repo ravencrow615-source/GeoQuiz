@@ -35,8 +35,8 @@ fun GameMapScreen(
     val srcWidth = 3648f
     val srcHeight = 4544f
 
-    var scale by remember { mutableStateOf(mapScale) }
-    var offset by remember { mutableStateOf(mapOffset) }
+    var scale by remember { mutableStateOf(1f) }
+    var offset by remember { mutableStateOf(Offset.Zero) }
 
     var animatedPos by remember { mutableStateOf(moveFrom.toFloat()) }
 
@@ -54,9 +54,9 @@ fun GameMapScreen(
         }
     }
 
-    // Безопасный зум — только когда есть данные и to > from
+    // Зум — только когда moveTo > 0
     LaunchedEffect(moveTo, isMoving, routePoints.size) {
-        if (!isMoving && routePoints.size > 10) {
+        if (!isMoving && routePoints.size > 10 && moveTo > 0) {
             val from = (moveTo - 2).coerceAtLeast(0)
             val to = (moveTo + 8).coerceAtMost(routePoints.size - 1)
             if (to > from + 1) {
@@ -84,6 +84,9 @@ fun GameMapScreen(
                     y = -(centerY - srcHeight / 2f) * targetScale
                 )
             }
+        } else if (moveTo == 0) {
+            scale = 1f
+            offset = Offset.Zero
         }
     }
 

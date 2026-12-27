@@ -131,7 +131,7 @@ fun GameScreen(
                     }
                 }
 
-                if (!vm.showRollResult && !vm.showDiceResult && !vm.showQuestion && !vm.isMoving) {
+                if (!vm.showRollResult && !vm.showQuestion && !vm.isMoving) {
                     Button(
                         onClick = {
                             Sounds.playClick()
@@ -191,7 +191,8 @@ fun GameScreen(
                             }
                             spinValue = vm.dice ?: 1
                             dicePhase = false
-                            delay(400)
+                            // число цвета игрока держится 1 сек
+                            delay(1000)
                             vm.confirmRollResult()
                         }
                     }
@@ -228,41 +229,24 @@ fun GameScreen(
                                     )
                                 }
                             } else {
-                                Text(
-                                    "На кубике выпало ${vm.dice}",
-                                    fontWeight = FontWeight.Black,
-                                    fontFamily = FontFamily.Serif,
-                                    color = TextDark,
-                                    fontSize = 22.sp
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    Text(
+                                        "🎲",
+                                        fontSize = 48.sp
+                                    )
+                                    Spacer(Modifier.width(12.dp))
+                                    Text(
+                                        "${vm.dice}",
+                                        fontSize = 48.sp,
+                                        fontWeight = FontWeight.Black,
+                                        color = Color(player?.color ?: 0xFF4CAF50),
+                                        fontFamily = FontFamily.Serif
+                                    )
+                                }
                             }
-                        }
-                    }
-                }
-
-                if (vm.showDiceResult) {
-                    LaunchedEffect(Unit) {
-                        delay(1500)
-                        vm.hideDiceResult()
-                    }
-
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = CardBg,
-                        border = BorderStroke(3.dp, TextDark),
-                        shadowElevation = 12.dp
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                "На кубике выпало ${vm.dice}",
-                                fontWeight = FontWeight.Black,
-                                fontFamily = FontFamily.Serif,
-                                color = TextDark,
-                                fontSize = 22.sp
-                            )
                         }
                     }
                 }

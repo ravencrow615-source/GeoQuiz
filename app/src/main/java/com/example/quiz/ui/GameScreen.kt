@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -86,7 +85,6 @@ fun GameScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(SeaBg)) {
 
-        // Карта
         if (vm.showMap) {
             GameMapScreen(
                 routePoints = vm.routePoints,
@@ -112,26 +110,137 @@ fun GameScreen(
                 if (player != null) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Image(
-                                painter = painterResource(id = player.avatarRes),
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .size(80.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .border(3.dp, Color(player.color), RoundedCornerShape(14.dp))
-                            )
-                            Spacer(Modifier.width(12.dp))
+                        Image(
+                            painter = painterResource(id = player.avatarRes),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(80.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .border(3.dp, Color(player.color), RoundedCornerShape(14.dp))
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            "Ходит: ${player.name}",
+                            color = TextDark,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp,
+                            fontFamily = FontFamily.SansSerif
+                        )
+                    }
+                }
+
+                // Окно кубика — ниже аватарки
+                if (vm.showRollResult) {
+                    var dicePhase by remember { mutableStateOf(true) }
+                    var spinValue by remember { mutableStateOf((1..6).random()) }
+
+                    val infinite = rememberInfiniteTransition(label = "diceSpin")
+                    val wobble by infinite.animateFloat(
+                        initialValue = -18f,
+                        targetValue = 18f,
+                        animationSpec = infiniteRepeatable(
+                            animation = tween(durationMillis = 120, easing = LinearEasing),
+                            repeatMode = RepeatMode.Reverse
+                        ),
+                        label = "diceWobble"
+                    )
+                    val jump by infinite.animateFloat(
+                        initialValue = -20f,
+                        targetValue = 0f,
+                        animationSpec = infiniteRepeatable(
+                            animation = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+                            repeatMode = RepeatMode.Reverse
+                        ),
+                        label = "diceJump"
+                    )
+
+                    LaunchedEffect(vm.showRollResult) {
+                        if (vm.showRollResult) {
+                            dicePhase = true
+                            val start = System.currentTimeMillis()
+                            while (System.currentTimeMillis() - start < 1000) {
+                                spinValue = (1..6).random()
+                                delay(70)
+                            }
+                            spinValue = vm.dice ?: 1
+                            dicePhase = false
+                            delay(400)
+                            vm.confirmRollResult()
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = CardBg,
+                        border = BorderStroke(3.dp, TextDark),
+                        shadowElevation = 12.dp,
+                        modifier = Modifier.padding(top = 8.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            if (dicePhase) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    Text(
+                                        "🎲",
+                                        fontSize = 48.sp,
+                                        modifier = Modifier
+                                            .offset(y = jump.dp)
+                                            .graphicsLayer { rotationZ = wobble }
+                                    )
+                                    Spacer(Modifier.width(12.dp))
+                                    Text(
+                                        "$spinValue",
+                                        fontSize = 48.sp,
+                                        fontWeight = FontWeight.Black,
+                                        color = AccentGold,
+                                        fontFamily = FontFamily.Serif
+                                    )
+                                }
+                            } else {
+                                Text(
+                                    "На кубике выпало ${vm.dice}",
+                                    fontWeight = FontWeight.Black,
+                                    fontFamily = FontFamily.Serif,
+                                    color = TextDark,
+                                    fontSize = 22.sp
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // «На кубике выпало X» держится 1.5 сек, потом «Внимание! Вопрос!»
+                if (vm.showDiceResult) {
+                    LaunchedEffect(Unit) {
+                        delay(1500)
+                        vm.hideDiceResult()
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = CardBg,
+                        border = BorderStroke(3.dp, TextDark),
+                        shadowElevation = 12.dp,
+                        modifier = Modifier.padding(top = 8.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
                             Text(
-                                "Ходит: ${player.name}",
+                                "На кубике выпало ${vm.dice}",
+                                fontWeight = FontWeight.Black,
+                                fontFamily = FontFamily.Serif,
                                 color = TextDark,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp,
-                                fontFamily = FontFamily.SansSerif
+                                fontSize = 22.sp
                             )
                         }
                     }
@@ -140,7 +249,6 @@ fun GameScreen(
                 Spacer(Modifier.weight(1f))
 
                 if (vm.showQuestion && q != null) {
-                    // карточка вопроса
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
@@ -274,127 +382,29 @@ fun GameScreen(
                             }
                         }
                     }
-
-                } else {
-                    // Кнопка броска — в левом верхнем углу
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.TopStart
+                } else if (!vm.showRollResult && !vm.showDiceResult && !vm.showQuestion) {
+                    Button(
+                        onClick = {
+                            Sounds.playClick()
+                            vm.rollDice()
+                        },
+                        modifier = Modifier
+                            .width(180.dp)
+                            .height(64.dp),
+                        shape = RoundedCornerShape(4.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = TextDark,
+                            contentColor = AccentGold
+                        ),
+                        border = BorderStroke(3.dp, AccentGold),
+                        elevation = ButtonDefaults.buttonElevation(8.dp)
                     ) {
-                        Button(
-                            onClick = {
-                                Sounds.playClick()
-                                vm.rollDice()
-                            },
-                            modifier = Modifier
-                                .width(180.dp)
-                                .height(64.dp),
-                            shape = RoundedCornerShape(4.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = TextDark,
-                                contentColor = AccentGold
-                            ),
-                            border = BorderStroke(3.dp, AccentGold),
-                            elevation = ButtonDefaults.buttonElevation(8.dp)
-                        ) {
-                            Text(
-                                "🎲 Бросить",
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Black,
-                                fontFamily = FontFamily.SansSerif
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Окно броска — в левом верхнем углу
-            if (vm.showRollResult && q != null) {
-                var dicePhase by remember { mutableStateOf(true) }
-                var spinValue by remember { mutableStateOf((1..6).random()) }
-
-                val infinite = rememberInfiniteTransition(label = "diceSpin")
-                val wobble by infinite.animateFloat(
-                    initialValue = -18f,
-                    targetValue = 18f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(durationMillis = 120, easing = LinearEasing),
-                        repeatMode = RepeatMode.Reverse
-                    ),
-                    label = "diceWobble"
-                )
-                val jump by infinite.animateFloat(
-                    initialValue = -20f,
-                    targetValue = 0f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(durationMillis = 300, easing = FastOutSlowInEasing),
-                        repeatMode = RepeatMode.Reverse
-                    ),
-                    label = "diceJump"
-                )
-
-                LaunchedEffect(vm.showRollResult) {
-                    if (vm.showRollResult) {
-                        dicePhase = true
-                        val start = System.currentTimeMillis()
-                        while (System.currentTimeMillis() - start < 1000) {
-                            spinValue = (1..6).random()
-                            delay(70)
-                        }
-                        spinValue = vm.dice ?: 1
-                        dicePhase = false
-                        delay(300)
-                        vm.confirmRollResult()
-                    }
-                }
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
-                    contentAlignment = Alignment.TopStart
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = CardBg,
-                        border = BorderStroke(3.dp, TextDark),
-                        shadowElevation = 12.dp
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            if (dicePhase) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center
-                                ) {
-                                    Text(
-                                        "🎲",
-                                        fontSize = 48.sp,
-                                        modifier = Modifier
-                                            .offset(y = jump.dp)
-                                            .graphicsLayer { rotationZ = wobble }
-                                    )
-                                    Spacer(Modifier.width(12.dp))
-                                    Text(
-                                        "$spinValue",
-                                        fontSize = 48.sp,
-                                        fontWeight = FontWeight.Black,
-                                        color = AccentGold,
-                                        fontFamily = FontFamily.Serif
-                                    )
-                                }
-                            } else {
-                                Text(
-                                    "🎲 На кубике выпало ${vm.dice}",
-                                    fontWeight = FontWeight.Black,
-                                    fontFamily = FontFamily.Serif,
-                                    color = TextDark,
-                                    fontSize = 18.sp
-                                )
-                            }
-                        }
+                        Text(
+                            "🎲 Бросить",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Black,
+                            fontFamily = FontFamily.SansSerif
+                        )
                     }
                 }
             }
@@ -456,6 +466,43 @@ fun GameScreen(
                             }
                         }
                     }
+                }
+            }
+        }
+
+        // «Внимание! Вопрос!» с затемнением
+        if (vm.showAttention) {
+            var visible by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                visible = true
+                delay(1500)
+                vm.hideAttention()
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.6f)),
+                contentAlignment = Alignment.Center
+            ) {
+                AnimatedVisibility(
+                    visible = visible,
+                    enter = scaleIn(
+                        initialScale = 0.5f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessLow
+                        )
+                    ) + fadeIn(animationSpec = tween(300))
+                ) {
+                    Text(
+                        "Внимание! Вопрос!",
+                        color = AccentGold,
+                        fontSize = 40.sp,
+                        fontWeight = FontWeight.Black,
+                        fontFamily = FontFamily.Serif,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
         }

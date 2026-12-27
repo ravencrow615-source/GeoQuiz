@@ -45,8 +45,6 @@ class GameViewModel : ViewModel() {
 
     var showRollResult by mutableStateOf(false)
         private set
-    var showDiceResult by mutableStateOf(false)
-        private set
     var showAnswerResult by mutableStateOf(false)
         private set
     var lastAnswerCorrect by mutableStateOf(false)
@@ -122,7 +120,6 @@ class GameViewModel : ViewModel() {
         timerLeft = 15
         hiddenOptions = emptyList()
         showRollResult = false
-        showDiceResult = false
         showAnswerResult = false
         lastAnswerCorrect = false
         lastAnswerIndex = null
@@ -150,7 +147,6 @@ class GameViewModel : ViewModel() {
         timerLeft = 15
         hiddenOptions = emptyList()
         showRollResult = false
-        showDiceResult = false
         showAnswerResult = false
         lastAnswerCorrect = false
         lastAnswerIndex = null
@@ -172,29 +168,34 @@ class GameViewModel : ViewModel() {
         val roll = (1..6).random()
         dice = roll
         val player = players[currentPlayerIndex]
-        val newPos = (player.position + roll).coerceAtMost(totalCells - 1)
+        val oldPos = player.position
+        val newPos = (oldPos + roll).coerceAtMost(totalCells - 1)
 
         player.position = newPos
         currentCell = newPos
 
         isMoving = true
-        moveFrom = currentCell - roll
-        moveTo = currentCell
+        moveFrom = oldPos
+        moveTo = newPos
         showRollResult = true
     }
 
     fun confirmRollResult() {
         showRollResult = false
-        showDiceResult = true
-    }
-
-    fun hideDiceResult() {
-        showDiceResult = false
+        // дальше — анимация по точкам (isMoving = true)
     }
 
     fun onMoveFinished() {
         if (isMoving) {
             isMoving = false
+
+            if (currentCell >= totalCells - 1) {
+                finished = true
+                winner = players[currentPlayerIndex]
+                winnerPhrase = winnerPhrases.random()
+                return
+            }
+
             val country = geographyQuestions.getOrNull(currentCell)?.country ?: ""
             val base = geographyQuestions.random()
             val indexed = base.options.mapIndexed { idx, opt -> idx to opt }.shuffled()
@@ -261,7 +262,6 @@ class GameViewModel : ViewModel() {
     private fun nextTurn() {
         showQuestion = false
         showRollResult = false
-        showDiceResult = false
         currentQuestion = null
         dice = null
         hiddenOptions = emptyList()

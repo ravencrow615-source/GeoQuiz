@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import com.example.quiz.R
@@ -35,9 +34,6 @@ fun GameMapScreen(
     val srcWidth = 3648f
     val srcHeight = 4544f
 
-    var scale by remember { mutableStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
-
     var animatedPos by remember { mutableStateOf(moveFrom.toFloat()) }
 
     LaunchedEffect(moveFrom, moveTo, isMoving) {
@@ -54,42 +50,6 @@ fun GameMapScreen(
         }
     }
 
-    // Зум — только когда moveTo > 0
-    LaunchedEffect(moveTo, isMoving, routePoints.size) {
-        if (!isMoving && routePoints.size > 10 && moveTo > 0) {
-            val from = (moveTo - 2).coerceAtLeast(0)
-            val to = (moveTo + 8).coerceAtMost(routePoints.size - 1)
-            if (to > from + 1) {
-                val sub = routePoints.subList(from, to + 1)
-                val minX = sub.minOf { it.x }
-                val maxX = sub.maxOf { it.x }
-                val minY = sub.minOf { it.y }
-                val maxY = sub.maxOf { it.y }
-
-                val centerX = (minX + maxX) / 2f
-                val centerY = (minY + maxY) / 2f
-
-                val spanX = (maxX - minX).coerceAtLeast(500f)
-                val spanY = (maxY - minY).coerceAtLeast(500f)
-
-                val targetScale = minOf(
-                    srcWidth / spanX,
-                    srcHeight / spanY,
-                    3f
-                ).coerceAtLeast(1f)
-
-                scale = targetScale
-                offset = Offset(
-                    x = -(centerX - srcWidth / 2f) * targetScale,
-                    y = -(centerY - srcHeight / 2f) * targetScale
-                )
-            }
-        } else if (moveTo == 0) {
-            scale = 1f
-            offset = Offset.Zero
-        }
-    }
-
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -100,25 +60,11 @@ fun GameMapScreen(
             painter = painterResource(id = R.drawable.world_map),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                    translationX = offset.x
-                    translationY = offset.y
-                }
+            modifier = Modifier.fillMaxSize()
         )
 
         Canvas(
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                    translationX = offset.x
-                    translationY = offset.y
-                }
+            modifier = Modifier.fillMaxSize()
         ) {
             routePoints.forEachIndexed { index, point ->
                 val px = point.x / srcWidth * size.width

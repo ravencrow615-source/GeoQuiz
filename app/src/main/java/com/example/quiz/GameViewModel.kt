@@ -47,8 +47,6 @@ class GameViewModel : ViewModel() {
         private set
     var showDiceResult by mutableStateOf(false)
         private set
-    var showAttention by mutableStateOf(false)
-        private set
     var showAnswerResult by mutableStateOf(false)
         private set
     var lastAnswerCorrect by mutableStateOf(false)
@@ -125,7 +123,6 @@ class GameViewModel : ViewModel() {
         hiddenOptions = emptyList()
         showRollResult = false
         showDiceResult = false
-        showAttention = false
         showAnswerResult = false
         lastAnswerCorrect = false
         lastAnswerIndex = null
@@ -154,7 +151,6 @@ class GameViewModel : ViewModel() {
         hiddenOptions = emptyList()
         showRollResult = false
         showDiceResult = false
-        showAttention = false
         showAnswerResult = false
         lastAnswerCorrect = false
         lastAnswerIndex = null
@@ -194,31 +190,24 @@ class GameViewModel : ViewModel() {
 
     fun hideDiceResult() {
         showDiceResult = false
-        // дальше фишка едет, затем attention
-    }
-
-    fun hideAttention() {
-        showAttention = false
-        showQuestion = true
-        timerLeft = 15
-        hiddenOptions = emptyList()
-
-        val country = geographyQuestions.getOrNull(currentCell)?.country ?: ""
-        val base = geographyQuestions.random()
-        val indexed = base.options.mapIndexed { idx, opt -> idx to opt }.shuffled()
-        val newCorrect = indexed.indexOfFirst { it.first == base.correctIndex }
-        val shuffledQuestion = base.copy(
-            country = country,
-            options = indexed.map { it.second },
-            correctIndex = newCorrect
-        )
-        currentQuestion = shuffledQuestion
     }
 
     fun onMoveFinished() {
         if (isMoving) {
             isMoving = false
-            showAttention = true
+            val country = geographyQuestions.getOrNull(currentCell)?.country ?: ""
+            val base = geographyQuestions.random()
+            val indexed = base.options.mapIndexed { idx, opt -> idx to opt }.shuffled()
+            val newCorrect = indexed.indexOfFirst { it.first == base.correctIndex }
+            val shuffledQuestion = base.copy(
+                country = country,
+                options = indexed.map { it.second },
+                correctIndex = newCorrect
+            )
+            currentQuestion = shuffledQuestion
+            showQuestion = true
+            timerLeft = 15
+            hiddenOptions = emptyList()
         }
     }
 
@@ -273,7 +262,6 @@ class GameViewModel : ViewModel() {
         showQuestion = false
         showRollResult = false
         showDiceResult = false
-        showAttention = false
         currentQuestion = null
         dice = null
         hiddenOptions = emptyList()

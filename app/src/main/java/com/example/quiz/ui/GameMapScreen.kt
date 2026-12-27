@@ -8,6 +8,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
@@ -35,18 +37,32 @@ fun GameMapScreen(
     val srcHeight = 4544f
 
     var animatedPos by remember { mutableStateOf(moveFrom.toFloat()) }
+    var showRing by remember { mutableStateOf(false) }
+    var ignitedCount by remember { mutableStateOf(0) }
+    var showFireColumn by remember { mutableStateOf(false) }
 
     LaunchedEffect(moveFrom, moveTo, isMoving) {
         if (isMoving && moveTo > moveFrom) {
             animatedPos = moveFrom.toFloat()
+            showRing = true
+            ignitedCount = 0
+            delay(300)
+
             val stepCount = moveTo - moveFrom
             for (i in 1..stepCount) {
                 animatedPos = moveFrom + i.toFloat()
+                ignitedCount = i
+                showFireColumn = true
                 delay(150)
+                showFireColumn = false
+                delay(50)
             }
+            showRing = false
             onMoveFinished()
         } else if (!isMoving) {
             animatedPos = playerPositions.getOrElse(currentPlayerIndex) { 0 }.toFloat()
+            showRing = false
+            ignitedCount = 0
         }
     }
 
@@ -66,6 +82,9 @@ fun GameMapScreen(
         Canvas(
             modifier = Modifier.fillMaxSize()
         ) {
+            val playerColor = Color(playerColors.getOrElse(currentPlayerIndex) { 0xFF4CAF50 })
+
+            // Точки маршрута
             routePoints.forEachIndexed { index, point ->
                 val px = point.x / srcWidth * size.width
                 val py = point.y / srcHeight * size.height
@@ -73,8 +92,24 @@ fun GameMapScreen(
                 drawCircle(PointColor, radius, Offset(px, py))
             }
 
+            // Загоревшиеся точки (от moveFrom до moveFrom + ignitedCount)
+            if (isMoving && ignitedCount > 0) {
+                for (i in 1..ignitedCount) {
+                    val idx = moveFrom + i
+                    if (idx < routePoints.size) {
+                        val point = routePoints[idx]
+                        val px = point.x / srcWidth * size.width
+                        val py = point.y / srcHeight * size.height
+                        val isFinal = idx == moveTo
+                        val r = if (isFinal) 22f else 14f
+                        drawCircle(playerColor, r, Offset(px, py))
+                    }
+                }
+            }
+
+            // Фишки игроков (кроме анимируемой)
             playerPositions.forEachIndexed { idx, pos ->
-                if (pos < routePoints.size) {
+                if (pos < routePoints.size && (idx != currentPlayerIndex || !isMoving)) {
                     val point = routePoints[pos]
                     val px = point.x / srcWidth * size.width
                     val py = point.y / srcHeight * size.height
@@ -83,22 +118,41 @@ fun GameMapScreen(
                 }
             }
 
+            // Анимируемая фишка
             if (isMoving && moveFrom != moveTo) {
                 val posIndex = animatedPos.toInt().coerceIn(0, routePoints.size - 1)
                 val point = routePoints[posIndex]
                 val px = point.x / srcWidth * size.width
                 val py = point.y / srcHeight * size.height
-                val color = Color(playerColors.getOrElse(currentPlayerIndex) { 0xFF4CAF50 })
-                drawCircle(color, 22f, Offset(px, py))
+                drawCircle(playerColor, 22f, Offset(px, py))
 
-                val target = routePoints[moveTo.coerceIn(0, routePoints.size - 1)]
+                // Столб огня над текущей точкой
+                if (showFireColumn) {
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                playerColor.copy(alpha = 0f),
+                                playerColor.copy(alpha = 0.8f)
+                            ),
+                            startY = py - 80f,
+                            endY = py
+                        ),
+                        topLeft = Offset(px - 10f, py - 80f),
+                        size = Size(20f, 80f)
+                    )
+                }
+            }
+
+            // Кольцо-цель
+            if (showRing && moveTo < routePoints.size) {
+                val target = routePoints[moveTo]
                 val tx = target.x / srcWidth * size.width
                 val ty = target.y / srcHeight * size.height
                 drawCircle(
-                    color = color,
-                    radius = 24f,
+                    color = playerColor,
+                    radius = 26f,
                     center = Offset(tx, ty),
-                    style = Stroke(width = 4f)
+                    style = Stroke(width = 5f)
                 )
             }
         }

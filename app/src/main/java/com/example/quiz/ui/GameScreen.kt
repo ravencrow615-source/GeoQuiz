@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -84,13 +85,22 @@ fun GameScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize().background(SeaBg)) {
-        Image(
-            painter = painterResource(id = R.drawable.map_bg),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            alpha = 0.15f,
-            modifier = Modifier.fillMaxSize()
-        )
+
+        // Карта
+        if (vm.showMap) {
+            GameMapScreen(
+                routePoints = vm.routePoints,
+                playerPositions = vm.players.map { it.position },
+                playerColors = vm.players.map { it.color },
+                currentPlayerIndex = vm.currentPlayerIndex,
+                moveFrom = vm.moveFrom,
+                moveTo = vm.moveTo,
+                isMoving = vm.isMoving,
+                mapScale = vm.mapZoomScale,
+                mapOffset = vm.mapZoomOffset,
+                onMoveFinished = { vm.onMoveFinished() }
+            )
+        }
 
         if (!vm.showIntro && !vm.finished) {
             Column(
@@ -127,105 +137,118 @@ fun GameScreen(
                     }
                 }
 
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.weight(1f))
 
                 if (vm.showQuestion && q != null) {
-                    Text(
-                        q.text,
-                        color = AccentGold,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.Serif,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Row(
+                    // карточка вопроса
+                    Card(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = CardBg),
+                        border = BorderStroke(2.dp, TextDark),
+                        elevation = CardDefaults.cardElevation(8.dp)
                     ) {
-                        Text(
-                            "${vm.timerLeft} сек",
-                            color = if (vm.timerLeft <= 3) WrongColor else TextDark,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        LinearProgressIndicator(
-                            progress = { vm.timerLeft / 15f },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(8.dp),
-                            color = if (vm.timerLeft <= 3) WrongColor else AccentBlue,
-                            trackColor = LightBlue
-                        )
-                    }
-
-                    Spacer(Modifier.height(8.dp))
-
-                    val letters = listOf("A", "B", "C", "D")
-                    q.options.forEachIndexed { i, option ->
-                        if (!vm.hiddenOptions.contains(i)) {
-                            val isSelected = vm.lastAnswerIndex == i
-                            val bgColor = when {
-                                isSelected && vm.lastAnswerCorrect -> CorrectColor
-                                isSelected && !vm.lastAnswerCorrect -> WrongColor
-                                else -> CardBg
-                            }
-                            val textColor = if (isSelected) Color.White else TextDark
-
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(58.dp)
-                                    .clickable(enabled = !vm.showAnswerResult) {
-                                        Sounds.playClick()
-                                        vm.answer(i)
-                                    },
-                                shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(2.dp, TextDark),
-                                colors = CardDefaults.cardColors(containerColor = bgColor)
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                q.text,
+                                color = AccentGold,
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Black,
+                                fontFamily = FontFamily.Serif,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(
+                                Text(
+                                    "${vm.timerLeft} сек",
+                                    color = if (vm.timerLeft <= 3) WrongColor else TextDark,
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = FontFamily.Monospace
+                                )
+                                Spacer(Modifier.width(12.dp))
+                                LinearProgressIndicator(
+                                    progress = { vm.timerLeft / 15f },
                                     modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(horizontal = 14.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(34.dp)
-                                            .background(
-                                                if (isSelected) Color.White.copy(alpha = 0.25f)
-                                                else LightBlue,
-                                                CircleShape
-                                            ),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            letters[i],
-                                            color = textColor,
-                                            fontWeight = FontWeight.Black,
-                                            fontSize = 16.sp,
-                                            fontFamily = FontFamily.SansSerif
-                                        )
+                                        .weight(1f)
+                                        .height(8.dp),
+                                    color = if (vm.timerLeft <= 3) WrongColor else AccentBlue,
+                                    trackColor = LightBlue
+                                )
+                            }
+                            Spacer(Modifier.height(12.dp))
+                            val letters = listOf("A", "B", "C", "D")
+                            q.options.forEachIndexed { i, option ->
+                                if (!vm.hiddenOptions.contains(i)) {
+                                    val isSelected = vm.lastAnswerIndex == i
+                                    val bgColor = when {
+                                        isSelected && vm.lastAnswerCorrect -> CorrectColor
+                                        isSelected && !vm.lastAnswerCorrect -> WrongColor
+                                        else -> CardBg
                                     }
-                                    Spacer(Modifier.width(12.dp))
-                                    Text(
-                                        option,
-                                        color = textColor,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 17.sp,
-                                        fontFamily = FontFamily.SansSerif
-                                    )
+                                    val textColor = if (isSelected) Color.White else TextDark
+
+                                    Card(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(58.dp)
+                                            .padding(vertical = 4.dp)
+                                            .clickable(enabled = !vm.showAnswerResult) {
+                                                Sounds.playClick()
+                                                vm.answer(i)
+                                            },
+                                        shape = RoundedCornerShape(14.dp),
+                                        border = BorderStroke(2.dp, TextDark),
+                                        colors = CardDefaults.cardColors(containerColor = bgColor)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .padding(horizontal = 14.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(34.dp)
+                                                    .background(
+                                                        if (isSelected) Color.White.copy(alpha = 0.25f)
+                                                        else LightBlue,
+                                                        CircleShape
+                                                    ),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    letters[i],
+                                                    color = textColor,
+                                                    fontWeight = FontWeight.Black,
+                                                    fontSize = 16.sp,
+                                                    fontFamily = FontFamily.SansSerif
+                                                )
+                                            }
+                                            Spacer(Modifier.width(12.dp))
+                                            Text(
+                                                option,
+                                                color = textColor,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 17.sp,
+                                                fontFamily = FontFamily.SansSerif
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
 
                     if (player != null && player.hints > 0) {
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(8.dp))
                         Box(
                             modifier = Modifier.fillMaxWidth(),
                             contentAlignment = Alignment.Center
@@ -253,41 +276,42 @@ fun GameScreen(
                     }
 
                 } else {
-                    Spacer(Modifier.weight(1f))
-
-                    Button(
-                        onClick = {
-                            Sounds.playClick()
-                            vm.rollDice()
-                        },
-                        modifier = Modifier
-                            .width(260.dp)
-                            .height(64.dp)
-                            .align(Alignment.CenterHorizontally),
-                        shape = RoundedCornerShape(4.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = TextDark,
-                            contentColor = AccentGold
-                        ),
-                        border = BorderStroke(3.dp, AccentGold),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
+                    // Кнопка броска — в левом верхнем углу
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.TopStart
                     ) {
-                        Text(
-                            "🎲 Бросить кубик",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.SansSerif
-                        )
+                        Button(
+                            onClick = {
+                                Sounds.playClick()
+                                vm.rollDice()
+                            },
+                            modifier = Modifier
+                                .width(180.dp)
+                                .height(64.dp),
+                            shape = RoundedCornerShape(4.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = TextDark,
+                                contentColor = AccentGold
+                            ),
+                            border = BorderStroke(3.dp, AccentGold),
+                            elevation = ButtonDefaults.buttonElevation(8.dp)
+                        ) {
+                            Text(
+                                "🎲 Бросить",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Black,
+                                fontFamily = FontFamily.SansSerif
+                            )
+                        }
                     }
-
-                    Spacer(Modifier.weight(1f))
                 }
             }
 
+            // Окно броска — в левом верхнем углу
             if (vm.showRollResult && q != null) {
                 var dicePhase by remember { mutableStateOf(true) }
                 var spinValue by remember { mutableStateOf((1..6).random()) }
-                var spinCountry by remember { mutableStateOf(geographyQuestions.first().country) }
 
                 val infinite = rememberInfiniteTransition(label = "diceSpin")
                 val wobble by infinite.animateFloat(
@@ -319,22 +343,16 @@ fun GameScreen(
                         }
                         spinValue = vm.dice ?: 1
                         dicePhase = false
-
-                        val start2 = System.currentTimeMillis()
-                        while (System.currentTimeMillis() - start2 < 800) {
-                            spinCountry = geographyQuestions.random().country
-                            delay(60)
-                        }
-                        spinCountry = q.country
+                        delay(300)
+                        vm.confirmRollResult()
                     }
                 }
 
-                Dialog(
-                    onDismissRequest = { },
-                    properties = DialogProperties(
-                        dismissOnBackPress = false,
-                        dismissOnClickOutside = false
-                    )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.TopStart
                 ) {
                     Surface(
                         shape = RoundedCornerShape(8.dp),
@@ -343,9 +361,7 @@ fun GameScreen(
                         shadowElevation = 12.dp
                     ) {
                         Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(24.dp),
+                            modifier = Modifier.padding(16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             if (dicePhase) {
@@ -355,15 +371,15 @@ fun GameScreen(
                                 ) {
                                     Text(
                                         "🎲",
-                                        fontSize = 64.sp,
+                                        fontSize = 48.sp,
                                         modifier = Modifier
                                             .offset(y = jump.dp)
                                             .graphicsLayer { rotationZ = wobble }
                                     )
-                                    Spacer(Modifier.width(16.dp))
+                                    Spacer(Modifier.width(12.dp))
                                     Text(
                                         "$spinValue",
-                                        fontSize = 64.sp,
+                                        fontSize = 48.sp,
                                         fontWeight = FontWeight.Black,
                                         color = AccentGold,
                                         fontFamily = FontFamily.Serif
@@ -375,59 +391,12 @@ fun GameScreen(
                                     fontWeight = FontWeight.Black,
                                     fontFamily = FontFamily.Serif,
                                     color = TextDark,
-                                    fontSize = 24.sp
+                                    fontSize = 18.sp
                                 )
-                                Spacer(Modifier.height(16.dp))
-                                Text(
-                                    "Ты отправляешься на клетку ${vm.currentCell}: $spinCountry",
-                                    fontFamily = FontFamily.Serif,
-                                    color = TextDark,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 20.sp
-                                )
-                                Spacer(Modifier.height(12.dp))
-                                Text(
-                                    "Внимание! Вопрос!",
-                                    fontFamily = FontFamily.Serif,
-                                    color = AccentGold,
-                                    fontWeight = FontWeight.Black,
-                                    fontSize = 20.sp
-                                )
-                                Spacer(Modifier.height(24.dp))
-                                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                                    Button(
-                                        onClick = {
-                                            Sounds.playClick()
-                                            vm.confirmRollResult()
-                                        },
-                                        shape = RoundedCornerShape(4.dp),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = TextDark,
-                                            contentColor = AccentGold
-                                        ),
-                                        border = BorderStroke(2.dp, AccentGold),
-                                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-                                    ) {
-                                        Text(
-                                            "OK",
-                                            fontWeight = FontWeight.Black,
-                                            fontFamily = FontFamily.SansSerif,
-                                            fontSize = 16.sp
-                                        )
-                                    }
-                                }
                             }
                         }
                     }
                 }
-            }
-
-            if (vm.showMapAnimation) {
-                CountryMapScreen(
-                    countryName = "Польша",
-                    countryMapRes = R.drawable.poland_map,
-                    onFinished = { vm.confirmMapAnimation() }
-                )
             }
 
             if (vm.showAnswerResult) {
@@ -475,7 +444,7 @@ fun GameScreen(
                                         contentColor = AccentGold
                                     ),
                                     border = BorderStroke(2.dp, AccentGold),
-                                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                                    elevation = ButtonDefaults.buttonElevation(4.dp)
                                 ) {
                                     Text(
                                         "OK",
@@ -564,7 +533,7 @@ fun GameScreen(
                                 contentColor = AccentGold
                             ),
                             border = BorderStroke(3.dp, AccentGold),
-                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
+                            elevation = ButtonDefaults.buttonElevation(8.dp)
                         ) {
                             Text(
                                 "В меню",
@@ -678,7 +647,7 @@ fun GameScreen(
                     shape = RoundedCornerShape(4.dp),
                     colors = CardDefaults.cardColors(containerColor = WrongColor),
                     border = BorderStroke(3.dp, TextDark),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                    elevation = CardDefaults.cardElevation(8.dp)
                 ) {
                     Box(
                         modifier = Modifier

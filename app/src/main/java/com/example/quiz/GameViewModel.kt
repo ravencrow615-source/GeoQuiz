@@ -164,9 +164,17 @@ class GameViewModel : ViewModel() {
     fun dismissIntro() { showIntro = false }
 
     fun rollDice() {
-        if (showQuestion || finished || isMoving) return
+        if (showQuestion || finished || isMoving || showRollResult) return
         val roll = (1..6).random()
         dice = roll
+        showRollResult = true
+        // пока кубик крутится — фишка стоит на месте
+    }
+
+    fun confirmRollResult() {
+        showRollResult = false
+        // теперь двигаем фишку
+        val roll = dice ?: return
         val player = players[currentPlayerIndex]
         val oldPos = player.position
         val newPos = (oldPos + roll).coerceAtMost(totalCells - 1)
@@ -177,12 +185,6 @@ class GameViewModel : ViewModel() {
         isMoving = true
         moveFrom = oldPos
         moveTo = newPos
-        showRollResult = true
-    }
-
-    fun confirmRollResult() {
-        showRollResult = false
-        // дальше — анимация по точкам (isMoving = true)
     }
 
     fun onMoveFinished() {

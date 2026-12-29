@@ -191,7 +191,6 @@ fun GameScreen(
                             }
                             spinValue = vm.dice ?: 1
                             dicePhase = false
-                            // число цвета игрока держится 1 сек
                             delay(1000)
                             vm.confirmRollResult()
                         }
@@ -233,10 +232,7 @@ fun GameScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.Center
                                 ) {
-                                    Text(
-                                        "🎲",
-                                        fontSize = 48.sp
-                                    )
+                                    Text("🎲", fontSize = 48.sp)
                                     Spacer(Modifier.width(12.dp))
                                     Text(
                                         "${vm.dice}",
@@ -363,7 +359,9 @@ fun GameScreen(
                     if (player != null && player.hints > 0) {
                         Spacer(Modifier.height(8.dp))
                         Box(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 80.dp),   // ← подсказка выше плашки
                             contentAlignment = Alignment.Center
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {

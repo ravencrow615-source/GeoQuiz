@@ -14,8 +14,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import com.example.quiz.R
 import kotlinx.coroutines.delay
 
@@ -42,9 +40,6 @@ fun GameMapScreen(
     var showRing by remember { mutableStateOf(false) }
     var ignitedCount by remember { mutableStateOf(0) }
     var showFireColumn by remember { mutableStateOf(false) }
-
-    // Размер экрана (в пикселях)
-    var screenSize by remember { mutableStateOf(IntSize.Zero) }
 
     LaunchedEffect(moveFrom, moveTo, isMoving) {
         if (isMoving && moveTo > moveFrom) {
@@ -77,14 +72,11 @@ fun GameMapScreen(
             .background(MapBg),
         contentAlignment = Alignment.Center
     ) {
-        // Карта с Crop — заполняет весь экран
         Image(
             painter = painterResource(id = R.drawable.world_map),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .onSizeChanged { screenSize = it }
+            modifier = Modifier.fillMaxSize()
         )
 
         Canvas(
@@ -93,27 +85,23 @@ fun GameMapScreen(
             val screenW = size.width
             val screenH = size.height
 
-            // Crop: масштаб = max(ширина/высота)
             val scale = maxOf(screenW / srcWidth, screenH / srcHeight)
             val drawW = srcWidth * scale
             val drawH = srcHeight * scale
             val offsetX = (screenW - drawW) / 2f
             val offsetY = (screenH - drawH) / 2f
 
-            // Пересчёт точки карты → пиксели экрана
             fun mapToScreen(p: Offset): Offset =
                 Offset(offsetX + p.x * scale, offsetY + p.y * scale)
 
             val playerColor = Color(playerColors.getOrElse(currentPlayerIndex) { 0xFF4CAF50 })
 
-            // Точки маршрута
             routePoints.forEachIndexed { index, point ->
                 val p = mapToScreen(point)
                 val radius = if (index == 0 || index == routePoints.size - 1) 24f * scale else 12f * scale
                 drawCircle(PointColor, radius, p)
             }
 
-            // Загоревшиеся точки
             if (isMoving && ignitedCount > 0) {
                 for (i in 1..ignitedCount) {
                     val idx = moveFrom + i
@@ -126,7 +114,6 @@ fun GameMapScreen(
                 }
             }
 
-            // Фишки игроков (кроме анимируемой)
             playerPositions.forEachIndexed { idx, pos ->
                 if (pos < routePoints.size && (idx != currentPlayerIndex || !isMoving)) {
                     val p = mapToScreen(routePoints[pos])
@@ -135,7 +122,6 @@ fun GameMapScreen(
                 }
             }
 
-            // Анимируемая фишка + столб огня
             if (isMoving && moveFrom != moveTo) {
                 val posIndex = animatedPos.toInt().coerceIn(0, routePoints.size - 1)
                 val p = mapToScreen(routePoints[posIndex])
@@ -159,7 +145,6 @@ fun GameMapScreen(
                 }
             }
 
-            // Кольцо-цель
             if (showRing && moveTo < routePoints.size) {
                 val p = mapToScreen(routePoints[moveTo])
                 drawCircle(

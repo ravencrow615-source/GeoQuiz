@@ -75,7 +75,7 @@ fun GameMapScreen(
         Image(
             painter = painterResource(id = R.drawable.world_map),
             contentDescription = null,
-            contentScale = ContentScale.Crop,
+            contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxSize()
         )
 

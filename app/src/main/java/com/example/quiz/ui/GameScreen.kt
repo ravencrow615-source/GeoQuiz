@@ -131,7 +131,7 @@ fun GameScreen(
                     }
                 }
 
-                if (!vm.showRollResult && !vm.showQuestion && !vm.isMoving) {
+                if (!vm.showRollResult && !vm.showQuestion && !vm.isMoving && !vm.showEvent) {
                     Button(
                         onClick = {
                             Sounds.playClick()
@@ -361,7 +361,7 @@ fun GameScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = 80.dp),   // ← подсказка выше плашки
+                                .padding(bottom = 80.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -426,6 +426,66 @@ fun GameScreen(
                                     onClick = {
                                         Sounds.playClick()
                                         vm.confirmAnswerResult()
+                                    },
+                                    shape = RoundedCornerShape(4.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = TextDark,
+                                        contentColor = AccentGold
+                                    ),
+                                    border = BorderStroke(2.dp, AccentGold),
+                                    elevation = ButtonDefaults.buttonElevation(4.dp)
+                                ) {
+                                    Text(
+                                        "OK",
+                                        fontWeight = FontWeight.Black,
+                                        fontFamily = FontFamily.SansSerif,
+                                        fontSize = 16.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (vm.showEvent) {
+                Dialog(
+                    onDismissRequest = { },
+                    properties = DialogProperties(
+                        dismissOnBackPress = false,
+                        dismissOnClickOutside = false
+                    )
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = CardBg,
+                        border = BorderStroke(3.dp, TextDark),
+                        shadowElevation = 12.dp
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(24.dp)
+                        ) {
+                            Text(
+                                if (vm.eventDelta > 0) "🎁" else "⚠️",
+                                fontSize = 48.sp
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                vm.eventText,
+                                fontFamily = FontFamily.Serif,
+                                color = TextDark,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 20.sp,
+                                lineHeight = 26.sp
+                            )
+                            Spacer(Modifier.height(24.dp))
+                            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                                Button(
+                                    onClick = {
+                                        Sounds.playClick()
+                                        vm.dismissEvent()
                                     },
                                     shape = RoundedCornerShape(4.dp),
                                     colors = ButtonDefaults.buttonColors(

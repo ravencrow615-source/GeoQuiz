@@ -33,8 +33,8 @@ fun GameMapScreen(
     mapOffset: Offset,
     onMoveFinished: () -> Unit
 ) {
-    val srcWidth = 3648f
-    val srcHeight = 4544f
+    val srcWidth = 1280f
+    val srcHeight = 1600f
 
     var animatedPos by remember { mutableStateOf(moveFrom.toFloat()) }
     var showRing by remember { mutableStateOf(false) }

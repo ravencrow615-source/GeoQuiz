@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.ViewModel
+import com.example.quiz.ui.routeEvents
 import com.example.quiz.ui.testRoutePoints
 
 data class PlayerState(
@@ -74,6 +75,14 @@ class GameViewModel : ViewModel() {
     var moveTo by mutableStateOf(0)
         private set
 
+    // События
+    var showEvent by mutableStateOf(false)
+        private set
+    var eventText by mutableStateOf("")
+        private set
+    var eventDelta by mutableStateOf(0)
+        private set
+
     val totalCells: Int
         get() = routePoints.size
 
@@ -132,6 +141,9 @@ class GameViewModel : ViewModel() {
         isMoving = false
         moveFrom = 0
         moveTo = 0
+        showEvent = false
+        eventText = ""
+        eventDelta = 0
     }
 
     fun resetAll() {
@@ -159,6 +171,9 @@ class GameViewModel : ViewModel() {
         isMoving = false
         moveFrom = 0
         moveTo = 0
+        showEvent = false
+        eventText = ""
+        eventDelta = 0
     }
 
     fun dismissIntro() { showIntro = false }
@@ -168,12 +183,10 @@ class GameViewModel : ViewModel() {
         val roll = (1..6).random()
         dice = roll
         showRollResult = true
-        // пока кубик крутится — фишка стоит на месте
     }
 
     fun confirmRollResult() {
         showRollResult = false
-        // теперь двигаем фишку
         val roll = dice ?: return
         val player = players[currentPlayerIndex]
         val oldPos = player.position
@@ -198,20 +211,41 @@ class GameViewModel : ViewModel() {
                 return
             }
 
-            val country = geographyQuestions.getOrNull(currentCell)?.country ?: ""
-            val base = geographyQuestions.random()
-            val indexed = base.options.mapIndexed { idx, opt -> idx to opt }.shuffled()
-            val newCorrect = indexed.indexOfFirst { it.first == base.correctIndex }
-            val shuffledQuestion = base.copy(
-                country = country,
-                options = indexed.map { it.second },
-                correctIndex = newCorrect
-            )
-            currentQuestion = shuffledQuestion
-            showQuestion = true
-            timerLeft = 15
-            hiddenOptions = emptyList()
+            val ev = routeEvents[currentCell]
+            if (ev != null) {
+                eventText = ev.text
+                eventDelta = ev.hintDelta
+                showEvent = true
+                return
+            }
+
+            askQuestion()
         }
+    }
+
+    fun dismissEvent() {
+        showEvent = false
+        val player = players[currentPlayerIndex]
+        player.hints = (player.hints + eventDelta).coerceAtLeast(0)
+        eventText = ""
+        eventDelta = 0
+        askQuestion()
+    }
+
+    private fun askQuestion() {
+        val country = geographyQuestions.getOrNull(currentCell)?.country ?: ""
+        val base = geographyQuestions.random()
+        val indexed = base.options.mapIndexed { idx, opt -> idx to opt }.shuffled()
+        val newCorrect = indexed.indexOfFirst { it.first == base.correctIndex }
+        val shuffledQuestion = base.copy(
+            country = country,
+            options = indexed.map { it.second },
+            correctIndex = newCorrect
+        )
+        currentQuestion = shuffledQuestion
+        showQuestion = true
+        timerLeft = 15
+        hiddenOptions = emptyList()
     }
 
     fun useHint() {
@@ -268,6 +302,9 @@ class GameViewModel : ViewModel() {
         dice = null
         hiddenOptions = emptyList()
         timerLeft = 15
+        showEvent = false
+        eventText = ""
+        eventDelta = 0
 
         if (players.isEmpty()) return
         var next = (currentPlayerIndex + 1) % players.size

@@ -2,28 +2,108 @@ package com.example.quiz.ui
 
 import androidx.compose.ui.geometry.Offset
 
-// Тестовый маршрут — 100 точек, плавная волна от низа-слева к верху-справа
-// Размер исходной карты: 3648 x 4544
-val testRoutePoints: List<Offset> = buildList {
-    val count = 100
-    val startX = 500f
-    val startY = 4200f
-    val endX = 3200f
-    val endY = 400f
-
-    for (i in 0 until count) {
-        val t = i / (count - 1).toFloat()
-        // Базовая линия (диагональ)
-        val baseX = startX + (endX - startX) * t
-        val baseY = startY + (endY - startY) * t
-        // Волна вбок (синус)
-        val wave = kotlin.math.sin(t * 6f * Math.PI.toFloat()) * 220f
-        // Немного вверх-вниз для «дыхания»
-        val waveY = kotlin.math.cos(t * 4f * Math.PI.toFloat()) * 80f
-
-        val x = (baseX + wave).coerceIn(100f, 3548f)
-        val y = (baseY + waveY).coerceIn(100f, 4444f)
-
-        add(Offset(x, y))
-    }
-}
+// Маршрут — 102 точки (1280 x 1600). Первая — старт, последняя — финиш.
+val testRoutePoints: List<Offset> = listOf(
+    Offset(926f, 1296f),
+    Offset(884f, 1290f),
+    Offset(850f, 1298f),
+    Offset(813f, 1315f),
+    Offset(763f, 1313f),
+    Offset(724f, 1304f),
+    Offset(676f, 1308f),
+    Offset(648f, 1342f),
+    Offset(616f, 1371f),
+    Offset(588f, 1406f),
+    Offset(563f, 1425f),
+    Offset(525f, 1435f),
+    Offset(480f, 1430f),
+    Offset(454f, 1408f),
+    Offset(431f, 1379f),
+    Offset(416f, 1342f),
+    Offset(394f, 1309f),
+    Offset(385f, 1265f),
+    Offset(405f, 1232f),
+    Offset(379f, 1196f),
+    Offset(363f, 1155f),
+    Offset(351f, 1118f),
+    Offset(384f, 1097f),
+    Offset(377f, 1055f),
+    Offset(404f, 1023f),
+    Offset(445f, 1009f),
+    Offset(486f, 1000f),
+    Offset(525f, 985f),
+    Offset(573f, 970f),
+    Offset(611f, 954f),
+    Offset(652f, 953f),
+    Offset(672f, 919f),
+    Offset(664f, 877f),
+    Offset(656f, 837f),
+    Offset(616f, 826f),
+    Offset(586f, 792f),
+    Offset(586f, 753f),
+    Offset(601f, 715f),
+    Offset(650f, 709f),
+    Offset(680f, 734f),
+    Offset(721f, 744f),
+    Offset(757f, 760f),
+    Offset(790f, 778f),
+    Offset(825f, 793f),
+    Offset(846f, 829f),
+    Offset(891f, 854f),
+    Offset(937f, 851f),
+    Offset(933f, 807f),
+    Offset(949f, 759f),
+    Offset(943f, 718f),
+    Offset(957f, 682f),
+    Offset(969f, 646f),
+    Offset(983f, 612f),
+    Offset(945f, 586f),
+    Offset(974f, 563f),
+    Offset(975f, 528f),
+    Offset(961f, 501f),
+    Offset(924f, 485f),
+    Offset(897f, 456f),
+    Offset(856f, 446f),
+    Offset(827f, 465f),
+    Offset(797f, 486f),
+    Offset(768f, 509f),
+    Offset(731f, 521f),
+    Offset(694f, 542f),
+    Offset(650f, 543f),
+    Offset(602f, 528f),
+    Offset(565f, 515f),
+    Offset(528f, 503f),
+    Offset(504f, 479f),
+    Offset(468f, 500f),
+    Offset(446f, 537f),
+    Offset(412f, 556f),
+    Offset(371f, 559f),
+    Offset(354f, 526f),
+    Offset(350f, 485f),
+    Offset(372f, 461f),
+    Offset(401f, 441f),
+    Offset(436f, 425f),
+    Offset(464f, 417f),
+    Offset(514f, 411f),
+    Offset(515f, 380f),
+    Offset(539f, 358f),
+    Offset(555f, 330f),
+    Offset(530f, 306f),
+    Offset(495f, 302f),
+    Offset(458f, 298f),
+    Offset(423f, 290f),
+    Offset(385f, 281f),
+    Offset(343f, 276f),
+    Offset(316f, 247f),
+    Offset(293f, 225f),
+    Offset(288f, 192f),
+    Offset(325f, 192f),
+    Offset(363f, 188f),
+    Offset(403f, 185f),
+    Offset(450f, 181f),
+    Offset(490f, 176f),
+    Offset(527f, 168f),
+    Offset(565f, 163f),
+    Offset(600f, 160f),
+    Offset(627f, 145f)
+)

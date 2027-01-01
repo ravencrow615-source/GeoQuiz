@@ -284,7 +284,7 @@ fun GameScreen(
                                 )
                                 Spacer(Modifier.width(12.dp))
                                 LinearProgressIndicator(
-                                    progress = { vm.timerLeft / 15f },
+                                    progress = { vm.timerLeft / 20f },
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(8.dp),

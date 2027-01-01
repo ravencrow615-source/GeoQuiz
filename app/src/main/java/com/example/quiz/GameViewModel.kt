@@ -33,7 +33,7 @@ class GameViewModel : ViewModel() {
         private set
     var showQuestion by mutableStateOf(false)
         private set
-    var timerLeft by mutableStateOf(15)
+    var timerLeft by mutableStateOf(20)
         private set
     var finished by mutableStateOf(false)
         private set
@@ -126,7 +126,7 @@ class GameViewModel : ViewModel() {
         finished = false
         winner = null
         winnerPhrase = ""
-        timerLeft = 15
+        timerLeft = 20
         hiddenOptions = emptyList()
         showRollResult = false
         showAnswerResult = false
@@ -156,7 +156,7 @@ class GameViewModel : ViewModel() {
         finished = false
         winner = null
         winnerPhrase = ""
-        timerLeft = 15
+        timerLeft = 20
         hiddenOptions = emptyList()
         showRollResult = false
         showAnswerResult = false
@@ -244,7 +244,7 @@ class GameViewModel : ViewModel() {
         )
         currentQuestion = shuffledQuestion
         showQuestion = true
-        timerLeft = 15
+        timerLeft = 20
         hiddenOptions = emptyList()
     }
 
@@ -291,7 +291,7 @@ class GameViewModel : ViewModel() {
         showAnswerResult = true
     }
 
-    fun resetTimer() { timerLeft = 15 }
+    fun resetTimer() { timerLeft = 20 }
 
     fun tickTimer() { if (timerLeft > 0) timerLeft -= 1 }
 
@@ -301,7 +301,7 @@ class GameViewModel : ViewModel() {
         currentQuestion = null
         dice = null
         hiddenOptions = emptyList()
-        timerLeft = 15
+        timerLeft = 20
         showEvent = false
         eventText = ""
         eventDelta = 0

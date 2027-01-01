@@ -625,7 +625,7 @@ fun GameScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            "Кругосветка начинается!",
+                            "Путешествие начинается!",
                             color = AccentGold,
                             fontSize = 32.sp,
                             fontWeight = FontWeight.Black,
@@ -635,7 +635,7 @@ fun GameScreen(
                         )
                         Spacer(Modifier.height(24.dp))
                         Text(
-                            "Вы стоите на пороге большого путешествия!",
+                            "Вы стоите на пороге большого приключения.",
                             color = CardBg,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
@@ -644,7 +644,16 @@ fun GameScreen(
                         )
                         Spacer(Modifier.height(12.dp))
                         Text(
-                            "Впереди вас ждут 195 стран и серьёзные испытания, а ваша цель — обогнуть весь земной шар.",
+                            "Впереди — 100 шагов пути, которые таят в себе интересные вопросы и неожиданные препятствия.",
+                            color = CardBg.copy(alpha = 0.9f),
+                            fontSize = 16.sp,
+                            fontFamily = FontFamily.Serif,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 22.sp
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            "Цель — первым добраться до финиша. Удачи!",
                             color = CardBg.copy(alpha = 0.9f),
                             fontSize = 16.sp,
                             fontFamily = FontFamily.Serif,
